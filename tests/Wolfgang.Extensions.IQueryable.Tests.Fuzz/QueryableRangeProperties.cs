@@ -1,0 +1,75 @@
+using FsCheck;
+using FsCheck.Fluent;
+using FsCheck.Xunit;
+
+namespace Wolfgang.Extensions.IQueryable.Tests.Fuzz;
+
+/// <summary>
+/// Property-based tests for <c>WhereBetween</c> / <c>WhereInRange</c>. Each property runs the
+/// filter over LINQ-to-Objects and checks it against a reference written with plain
+/// <c>CompareTo</c> (the calls <c>IsBetween</c> / <c>IsInRange</c> of
+/// <c>Wolfgang.Extensions.IComparable</c> make), so any added or lost semantic shows up as a
+/// counter-example. The bounds are not put in order: an inverted range must keep nothing.
+/// </summary>
+public class QueryableRangeProperties
+{
+    [Property]
+    public Property WhereBetween_on_int_matches_CompareTo() =>
+        Prop.ForAll<NonEmptyArray<int>, int, int>((values, lower, upper) =>
+            values.Get
+                .AsQueryable()
+                .WhereBetween(x => x, lower, upper)
+                .SequenceEqual(values.Get.Where(x => IsBetween(x, lower, upper))));
+
+
+
+    [Property]
+    public Property WhereInRange_on_int_matches_CompareTo() =>
+        Prop.ForAll<NonEmptyArray<int>, int, int>((values, lower, upper) =>
+            values.Get
+                .AsQueryable()
+                .WhereInRange(x => x, lower, upper)
+                .SequenceEqual(values.Get.Where(x => IsInRange(x, lower, upper))));
+
+
+
+    [Property]
+    public Property WhereBetween_on_string_matches_CompareTo() =>
+        Prop.ForAll<NonEmptyArray<NonNull<string>>, NonNull<string>, NonNull<string>>((values, lower, upper) =>
+        {
+            var strings = values.Get
+                .Select(s => s.Get)
+                .ToArray();
+
+            return strings
+                .AsQueryable()
+                .WhereBetween(s => s, lower.Get, upper.Get)
+                .SequenceEqual(strings.Where(s => IsBetween(s, lower.Get, upper.Get)));
+        });
+
+
+
+    [Property]
+    public Property WhereInRange_on_string_matches_CompareTo() =>
+        Prop.ForAll<NonEmptyArray<NonNull<string>>, NonNull<string>, NonNull<string>>((values, lower, upper) =>
+        {
+            var strings = values.Get
+                .Select(s => s.Get)
+                .ToArray();
+
+            return strings
+                .AsQueryable()
+                .WhereInRange(s => s, lower.Get, upper.Get)
+                .SequenceEqual(strings.Where(s => IsInRange(s, lower.Get, upper.Get)));
+        });
+
+
+
+    private static bool IsBetween<T>(T value, T lower, T upper) where T : IComparable<T> =>
+        value.CompareTo(lower) > 0 && value.CompareTo(upper) < 0;
+
+
+
+    private static bool IsInRange<T>(T value, T lower, T upper) where T : IComparable<T> =>
+        value.CompareTo(lower) >= 0 && value.CompareTo(upper) <= 0;
+}
