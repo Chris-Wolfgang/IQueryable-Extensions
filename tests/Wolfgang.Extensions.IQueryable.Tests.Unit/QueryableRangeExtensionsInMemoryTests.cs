@@ -1,0 +1,137 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Wolfgang.Extensions.IQueryable.Tests.Unit;
+
+/// <summary>
+/// Runs the filters over LINQ-to-Objects (<see cref="Queryable.AsQueryable{TElement}(IEnumerable{TElement})"/>)
+/// and checks the results against a reference written with plain <c>CompareTo</c>. Not linked
+/// into the Native AOT suite: an in-memory <see cref="IQueryable{T}"/> needs dynamic code.
+/// </summary>
+public class QueryableRangeExtensionsInMemoryTests
+{
+    private static readonly Product[] Products =
+    {
+        new Product("pencil", 5m),
+        new Product("ruler", 10m),
+        new Product("stapler", 50m),
+        new Product("lamp", 100m),
+        new Product("chair", 150m),
+    };
+
+
+
+    [Fact]
+    public void WhereBetween_when_called_on_decimals_keeps_the_strictly_inside_elements()
+    {
+        var names = Products
+            .AsQueryable()
+            .WhereBetween(p => p.Price, 10m, 100m)
+            .Select(p => p.Name);
+
+        Assert.Equal(new[] { "stapler" }, names.ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_called_on_decimals_keeps_the_bounds_too()
+    {
+        var names = Products
+            .AsQueryable()
+            .WhereInRange(p => p.Price, 10m, 100m)
+            .Select(p => p.Name);
+
+        Assert.Equal(new[] { "ruler", "stapler", "lamp" }, names.ToArray());
+    }
+
+
+
+    [Theory]
+    [InlineData(1, 10, new[] { 2, 3, 4, 5, 6, 7, 8, 9 })]
+    [InlineData(5, 5, new int[0])]
+    [InlineData(10, 1, new int[0])]
+    public void WhereBetween_when_called_on_integers_keeps_the_strictly_inside_values(int lower, int upper, int[] expected)
+    {
+        var source = Enumerable.Range(0, 12).ToArray();
+
+        Assert.Equal(expected, source.AsQueryable().WhereBetween(x => x, lower, upper).ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_called_on_date_times_keeps_the_boundary_days()
+    {
+        var start = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc);
+        var end = new DateTime(2026, 6, 30, 0, 0, 0, DateTimeKind.Utc);
+        var dates = new[] { start.AddDays(-1), start, start.AddDays(40), end, end.AddDays(1) };
+
+        Assert.Equal(new[] { start, start.AddDays(40), end }, dates.AsQueryable().WhereInRange(d => d, start, end).ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_called_on_strings_agrees_with_CompareTo()
+    {
+        var expected = Products
+            .Where(p => IsBetween(p.Name, "d", "r"))
+            .Select(p => p.Name)
+            .ToArray();
+
+        var actual = Products
+            .AsQueryable()
+            .WhereBetween(p => p.Name, "d", "r")
+            .Select(p => p.Name)
+            .ToArray();
+
+        Assert.Equal(expected, actual);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_called_on_strings_agrees_with_CompareTo()
+    {
+        var expected = Products
+            .Where(p => IsInRange(p.Name, "lamp", "ruler"))
+            .Select(p => p.Name)
+            .ToArray();
+
+        var actual = Products
+            .AsQueryable()
+            .WhereInRange(p => p.Name, "lamp", "ruler")
+            .Select(p => p.Name)
+            .ToArray();
+
+        Assert.Equal(expected, actual);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_on_a_key_without_operators_or_string_keeps_the_strictly_inside_elements()
+    {
+        var levels = new[] { new Level(1), new Level(2), new Level(3), new Level(4) }.AsQueryable();
+
+        var values = levels
+            .WhereBetween(l => l, new Level(1), new Level(4))
+            .Select(l => l.Value);
+
+        Assert.Equal(new[] { 2, 3 }, values.ToArray());
+    }
+
+
+
+    // The reference the filters must agree with: the same CompareTo calls the in-memory
+    // IsBetween / IsInRange of Wolfgang.Extensions.IComparable make.
+    private static bool IsBetween<T>(T value, T lower, T upper) where T : IComparable<T> =>
+        value.CompareTo(lower) > 0 && value.CompareTo(upper) < 0;
+
+
+
+    private static bool IsInRange<T>(T value, T lower, T upper) where T : IComparable<T> =>
+        value.CompareTo(lower) >= 0 && value.CompareTo(upper) <= 0;
+}

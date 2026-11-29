@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net462;netstandard2.0;net8.0;net10.0</TargetFrameworks>
+		<Version>0.1.0</Version>
+		<!-- Pin AssemblyVersion to a fixed binding-stability baseline so consumers
+		     do not need to recompile / add binding redirects on every minor/patch
+		     bump. Bump only on a deliberate breaking API change. FileVersion +
+		     InformationalVersion (the latter auto-derived from <Version>) carry
+		     the actual release version. -->
+		<AssemblyVersion>0.1.0.0</AssemblyVersion>
+		<FileVersion>$([System.Text.RegularExpressions.Regex]::Replace("$(Version)", "[-+].*$", "")).0</FileVersion>
+		<Title>$(AssemblyName)</Title>
+		<Description>WhereBetween and WhereInRange range filters for IQueryable&lt;T&gt; that LINQ providers such as Entity Framework Core translate to server-side SQL</Description>
+		<PackageProjectUrl>https://github.com/Chris-Wolfgang/IQueryable-Extensions</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/Chris-Wolfgang/IQueryable-Extensions.git</RepositoryUrl>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageTags>iqueryable;linq;entity-framework;range;between;extension-methods</PackageTags>
+		<GenerateDocumentationFile>True</GenerateDocumentationFile>
+
+		<!-- PackageValidation: once a version is published, set
+		     PackageValidationBaselineVersion to it so a binary-breaking change fails the pack.
+		     There is no published version yet, so no baseline. -->
+		<EnablePackageValidation>true</EnablePackageValidation>
+	</PropertyGroup>
+
+	<!-- Declare the library trim- and native-AOT-compatible on the TFMs that support it
+	     (net8.0+). This turns on the ILLink / AOT / single-file analyzers at build time, so a
+	     trim-unsafe API fails the Release build (warnings are errors) instead of surfacing in a
+	     consumer's publish. net462 and netstandard2.0 cannot declare it (NETSDK1210). -->
+	<PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+		<IsAotCompatible>true</IsAotCompatible>
+		<IsTrimmable>true</IsTrimmable>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <None Include="..\..\README.md">
+	    <Pack>True</Pack>
+	    <PackagePath>\</PackagePath>
+	  </None>
+	</ItemGroup>
+
+</Project>

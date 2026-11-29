@@ -1,0 +1,182 @@
+using System;
+using System.Linq;
+using System.Linq.Expressions;
+
+namespace Wolfgang.Extensions.IQueryable.Tests.Unit;
+
+/// <summary>
+/// The predicate <see cref="QueryableRangeExtensions"/> builds, and its argument checks. These
+/// tests only inspect expression trees (over <see cref="RecordingQueryable{T}"/>), so they also
+/// run in the Native AOT suite; the ones that run a query are in
+/// <see cref="QueryableRangeExtensionsInMemoryTests"/>.
+/// </summary>
+public class QueryableRangeExtensionsTests
+{
+    [Fact]
+    public void WhereBetween_on_a_type_with_operators_builds_a_plain_comparison()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereBetween(p => p.Price, 10m, 100m));
+
+        Assert.Equal(ExpressionType.GreaterThan, ((BinaryExpression)((BinaryExpression)predicate.Body).Left).NodeType);
+        Assert.Equal(ExpressionType.LessThan, ((BinaryExpression)((BinaryExpression)predicate.Body).Right).NodeType);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_on_a_type_with_operators_builds_inclusive_comparisons()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereInRange(p => p.Price, 10m, 100m));
+
+        Assert.Equal(ExpressionType.GreaterThanOrEqual, ((BinaryExpression)((BinaryExpression)predicate.Body).Left).NodeType);
+        Assert.Equal(ExpressionType.LessThanOrEqual, ((BinaryExpression)((BinaryExpression)predicate.Body).Right).NodeType);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_on_a_type_without_operators_compares_through_CompareTo()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereBetween(p => p.Name, "d", "r"));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var call = (MethodCallExpression)lower.Left;
+
+        Assert.Equal(nameof(IComparable<string>.CompareTo), call.Method.Name);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_on_a_string_key_calls_string_CompareTo_directly()
+    {
+        // EF Core rewrites string.CompareTo(string) to a SQL comparison; a call through the
+        // IComparable<string> interface behind a Convert fails translation.
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereBetween(p => p.Name, "d", "r"));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var call = (MethodCallExpression)lower.Left;
+
+        Assert.Equal(typeof(string), call.Method.DeclaringType);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_on_a_key_without_operators_or_string_compares_through_the_interface()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Level>().WhereBetween(l => l, new Level(1), new Level(4)));
+
+        var call = (MethodCallExpression)((BinaryExpression)((BinaryExpression)predicate.Body).Left).Left;
+
+        Assert.Equal(typeof(IComparable<Level>), call.Method.DeclaringType);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_captures_the_bounds_as_closure_members_not_constants()
+    {
+        // A member access on a closure is what providers turn into a query parameter; a
+        // ConstantExpression would be inlined into the SQL text.
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereBetween(p => p.Price, 10m, 100m));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+
+        Assert.Equal(ExpressionType.MemberAccess, lower.Right.NodeType);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_reuses_the_selector_parameter()
+    {
+        Expression<Func<Product, decimal>> selector = p => p.Price;
+
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereBetween(selector, 10m, 100m));
+
+        Assert.Same(selector.Parameters[0], predicate.Parameters[0]);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_source_is_null_throws_ArgumentNullException()
+    {
+        IQueryable<Product> source = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => source.WhereBetween(p => p.Price, 1m, 2m));
+
+        Assert.Equal("source", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_keySelector_is_null_throws_ArgumentNullException()
+    {
+        Expression<Func<Product, decimal>> keySelector = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => new RecordingQueryable<Product>().WhereBetween(keySelector, 1m, 2m));
+
+        Assert.Equal("keySelector", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_source_and_keySelector_are_both_null_reports_source()
+    {
+        IQueryable<Product> source = null!;
+        Expression<Func<Product, decimal>> keySelector = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => source.WhereBetween(keySelector, 1m, 2m));
+
+        Assert.Equal("source", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_source_is_null_throws_ArgumentNullException()
+    {
+        IQueryable<Product> source = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => source.WhereInRange(p => p.Price, 1m, 2m));
+
+        Assert.Equal("source", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_keySelector_is_null_throws_ArgumentNullException()
+    {
+        Expression<Func<Product, decimal>> keySelector = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => new RecordingQueryable<Product>().WhereInRange(keySelector, 1m, 2m));
+
+        Assert.Equal("keySelector", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_source_and_keySelector_are_both_null_reports_source()
+    {
+        IQueryable<Product> source = null!;
+        Expression<Func<Product, decimal>> keySelector = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => source.WhereInRange(keySelector, 1m, 2m));
+
+        Assert.Equal("source", exception.ParamName);
+    }
+
+
+
+    private static LambdaExpression PredicateOf<TSource>(IQueryable<TSource> query)
+    {
+        var where = (MethodCallExpression)query.Expression;
+        return (LambdaExpression)((UnaryExpression)where.Arguments[1]).Operand;
+    }
+}

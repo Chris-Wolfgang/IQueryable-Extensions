@@ -42,22 +42,53 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 
 ## 🚀 Quick Start
 
-{{QUICK_START_EXAMPLE}}
+```csharp
+using Wolfgang.Extensions.IQueryable;
+
+// EF Core sends this to the database as
+//   WHERE "o"."Total" >= @lower AND "o"."Total" <= @upper
+var orders = await db.Orders
+    .WhereInRange(o => o.Total, 100m, 500m)
+    .ToListAsync();
+```
 
 ---
 
 ## ✨ Features
 
-{{FEATURES_TABLE}}
+| Method | Bounds | Translates to |
+|---|---|---|
+| `query.WhereBetween(x => x.Key, lowerBound, upperBound)` | Both exclusive | `WHERE Key > @lower AND Key < @upper` |
+| `query.WhereInRange(x => x.Key, lowerBound, upperBound)` | Both inclusive | `WHERE Key >= @lower AND Key <= @upper` |
+
+They are the `IQueryable<T>` counterparts of `IsBetween` / `IsInRange` from
+[Wolfgang.Extensions.IComparable](https://github.com/Chris-Wolfgang/IComparable-Extensions). Calling
+those inside a `Where` lambda gives the provider an opaque method call it cannot translate; these
+methods build the comparison as an expression tree instead:
+
+- A key type with comparison operators (numbers, `DateTime`, `DateTimeOffset`, `TimeSpan`, `decimal`, ...) gets plain `>` / `<` / `>=` / `<=`.
+- A `string` key gets `string.CompareTo(string)`, which EF Core rewrites to a SQL comparison.
+- Any other `IComparable<T>` key compares through `IComparable<T>.CompareTo`, which works in memory but a provider may not translate.
+- The bounds are captured like local variables, so providers send them as query parameters, not SQL literals.
 
 **Examples:**
-{{FEATURE_EXAMPLES}}
+```csharp
+var prices = new[] { 5m, 10m, 50m, 100m, 150m }.AsQueryable();
+
+prices.WhereBetween(p => p, 10m, 100m);   // 50
+prices.WhereInRange(p => p, 10m, 100m);   // 10, 50, 100
+```
 
 ---
 
 ## 🎯 Supported Frameworks
 
-{{TARGET_FRAMEWORKS}}
+| Target framework | Notes |
+|---|---|
+| .NET Framework 4.6.2+ | `net462` |
+| .NET Standard 2.0 | `netstandard2.0` |
+| .NET 8.0 | `net8.0`, trim- and Native-AOT-compatible |
+| .NET 10.0 | `net10.0`, trim- and Native-AOT-compatible |
 
 See the [NuGet package page](https://www.nuget.org/packages/Wolfgang.Extensions.IQueryable/) for the authoritative per-TFM compatibility matrix.
 
@@ -203,9 +234,3 @@ Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for:
 - Pull request guidelines
 - Analyzer configuration details
 
----
-
-
-## 🙏 Acknowledgments
-
-{{ACKNOWLEDGMENTS}}

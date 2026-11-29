@@ -1,0 +1,4 @@
+#nullable enable
+static Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereBetween<TSource, TKey>(this System.Linq.IQueryable<TSource>! source, System.Linq.Expressions.Expression<System.Func<TSource, TKey>!>! keySelector, TKey lowerBound, TKey upperBound) -> System.Linq.IQueryable<TSource>!
+static Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange<TSource, TKey>(this System.Linq.IQueryable<TSource>! source, System.Linq.Expressions.Expression<System.Func<TSource, TKey>!>! keySelector, TKey lowerBound, TKey upperBound) -> System.Linq.IQueryable<TSource>!
+Wolfgang.Extensions.IQueryable.QueryableRangeExtensions
