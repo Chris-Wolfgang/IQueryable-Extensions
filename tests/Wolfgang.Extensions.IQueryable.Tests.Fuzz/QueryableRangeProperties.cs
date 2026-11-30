@@ -1,6 +1,5 @@
 using FsCheck;
 using FsCheck.Fluent;
-using FsCheck.Xunit;
 
 namespace Wolfgang.Extensions.IQueryable.Tests.Fuzz;
 
@@ -13,7 +12,7 @@ namespace Wolfgang.Extensions.IQueryable.Tests.Fuzz;
 /// </summary>
 public class QueryableRangeProperties
 {
-    [Property]
+    [FuzzProperty]
     public Property WhereBetween_on_int_matches_CompareTo() =>
         Prop.ForAll<NonEmptyArray<int>, int, int>((values, lower, upper) =>
             values.Get
@@ -23,7 +22,7 @@ public class QueryableRangeProperties
 
 
 
-    [Property]
+    [FuzzProperty]
     public Property WhereInRange_on_int_matches_CompareTo() =>
         Prop.ForAll<NonEmptyArray<int>, int, int>((values, lower, upper) =>
             values.Get
@@ -33,7 +32,7 @@ public class QueryableRangeProperties
 
 
 
-    [Property]
+    [FuzzProperty]
     public Property WhereBetween_on_string_matches_CompareTo() =>
         Prop.ForAll<NonEmptyArray<NonNull<string>>, NonNull<string>, NonNull<string>>((values, lower, upper) =>
         {
@@ -49,7 +48,7 @@ public class QueryableRangeProperties
 
 
 
-    [Property]
+    [FuzzProperty]
     public Property WhereInRange_on_string_matches_CompareTo() =>
         Prop.ForAll<NonEmptyArray<NonNull<string>>, NonNull<string>, NonNull<string>>((values, lower, upper) =>
         {
