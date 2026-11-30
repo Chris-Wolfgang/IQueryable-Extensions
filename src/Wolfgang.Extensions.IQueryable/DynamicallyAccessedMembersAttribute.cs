@@ -1,7 +1,9 @@
 #if !NET5_0_OR_GREATER
 // The trimming annotations ship in the BCL from .NET 5. The trimmer and the Native AOT compiler
 // only run against the net8.0+ builds, so on net462 / netstandard2.0 this internal copy exists
-// purely so the annotated source compiles; it has no effect there.
+// purely so the annotated source compiles; it has no effect there. The namespace matches the BCL
+// type on purpose, so the same source compiles on every target.
+// ReSharper disable once CheckNamespace
 namespace System.Diagnostics.CodeAnalysis;
 
 [ExcludeFromCodeCoverage]
@@ -21,6 +23,8 @@ internal sealed class DynamicallyAccessedMembersAttribute : Attribute
 
 
 
+    // Mirrors the BCL attribute's shape; nothing reads it on these targets.
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global
     public DynamicallyAccessedMemberTypes MemberTypes { get; }
 }
 #endif
