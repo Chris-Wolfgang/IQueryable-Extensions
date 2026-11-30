@@ -97,6 +97,7 @@ prices.WhereInRange(p => p, 10m, 100m);   // 10, 50, 100
 | .NET Standard 2.0 | `netstandard2.0` |
 | .NET 8.0 | `net8.0`, trim- and Native-AOT-compatible |
 | .NET 10.0 | `net10.0`, trim- and Native-AOT-compatible |
+| .NET 11.0 | `net11.0`, trim- and Native-AOT-compatible |
 
 See the [NuGet package page](https://www.nuget.org/packages/Wolfgang.Extensions.IQueryable/) for the authoritative per-TFM compatibility matrix.
 
