@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+	  Native AOT test run.
+
+	  Runs the AOT-safe unit tests of Wolfgang.Extensions.IQueryable.Tests.Unit, compiled as a
+	  Native AOT executable with xUnit v3. The 2.x project stays as it is for every TFM; this
+	  one exists only to prove the library under trimming + AOT, which a JIT test run cannot.
+
+	  The test sources are linked, not copied: fix a test in Tests.Unit and it is fixed here.
+	  xUnit v3's in-process console runner makes this project its own executable (no
+	  Microsoft.NET.Test.Sdk), and with PublishAot that executable is a native binary.
+
+	  Only the files that never enumerate an in-memory IQueryable are linked. Running a query
+	  over Queryable.AsQueryable (EnumerableQuery) is RequiresDynamicCode /
+	  RequiresUnreferencedCode (IL2026 / IL3050): it rebinds the expression to Enumerable and
+	  compiles it at run time. The linked tests build the same predicates against
+	  RecordingQueryable, a provider that only records the expression, so the library's own
+	  code is exercised under AOT without that harness warning.
+	-->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<IsPackable>false</IsPackable>
+		<!-- Not a dotnet-test project: build-pr.ps1 runs `dotnet test` only on IsTestProject /
+		     Microsoft.NET.Test.Sdk projects. This one is published and executed by the AOT job. -->
+		<IsTestProject>false</IsTestProject>
+		<PublishAot>true</PublishAot>
+		<PublishTrimmed>true</PublishTrimmed>
+		<IsAotCompatible>true</IsAotCompatible>
+		<TrimmerSingleWarn>false</TrimmerSingleWarn>
+		<InvariantGlobalization>true</InvariantGlobalization>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- The AOT (source-generated) edition of xUnit.net v3: test discovery, theory data and attribute
+		     configuration are resolved at build time, so no reflection is needed at run time. The plain
+		     `xunit.v3` package is reflection-based and cannot run under Native AOT. Requires net9.0+ and C#. -->
+		<PackageReference Include="xunit.v3.aot" Version="4.0.3" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\Wolfgang.Extensions.IQueryable\Wolfgang.Extensions.IQueryable.csproj" />
+	</ItemGroup>
+
+	<!-- The AOT-safe unit tests, linked from the 2.x project (see the comment at the top). -->
+	<ItemGroup>
+		<Compile Include="..\Wolfgang.Extensions.IQueryable.Tests.Unit\QueryableRangeExtensionsTests.cs" Link="Unit\%(Filename)%(Extension)" />
+		<Compile Include="..\Wolfgang.Extensions.IQueryable.Tests.Unit\RecordingQueryable.cs" Link="Unit\%(Filename)%(Extension)" />
+		<Compile Include="..\Wolfgang.Extensions.IQueryable.Tests.Unit\RecordingQueryableTests.cs" Link="Unit\%(Filename)%(Extension)" />
+		<Compile Include="..\Wolfgang.Extensions.IQueryable.Tests.Unit\TestTypes.cs" Link="Unit\%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Xunit" />
+	</ItemGroup>
+
+</Project>

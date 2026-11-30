@@ -67,6 +67,7 @@
     <File Path=".github/workflows/stryker.yaml" />
     <File Path=".github/workflows/template-deps.yaml" />
   </Folder>
+  <Folder Name="/.root/changelog/" />
   <Folder Name="/.root/changelog/unreleased/">
     <File Path="changelog/unreleased/README.md" />
   </Folder>
@@ -107,7 +108,12 @@
   </Folder>
   <Folder Name="/benchmarks/" />
   <Folder Name="/examples/" />
-  <Folder Name="/src/" />
-  <Folder Name="/tests/" />
+  <Folder Name="/src/">
+    <Project Path="src/Wolfgang.Extensions.IQueryable/Wolfgang.Extensions.IQueryable.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Wolfgang.Extensions.IQueryable.Tests.Aot/Wolfgang.Extensions.IQueryable.Tests.Aot.csproj" />
+    <Project Path="tests/Wolfgang.Extensions.IQueryable.Tests.Unit/Wolfgang.Extensions.IQueryable.Tests.Unit.csproj" />
+  </Folder>
 </Solution>
 
