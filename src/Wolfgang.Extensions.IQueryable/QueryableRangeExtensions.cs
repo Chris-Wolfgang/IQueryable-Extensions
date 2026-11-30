@@ -162,12 +162,32 @@ public static class QueryableRangeExtensions
 
 
 
-    // A member access on a closure, exactly what the compiler emits for a captured local, so
-    // providers parameterize the bound instead of inlining it as a SQL literal.
-    private static Expression Capture<TKey>(TKey value)
+    // A member access on a constant holder, the shape of a captured local, so providers
+    // parameterize the bound instead of inlining it as a SQL literal. Built explicitly: under
+    // Native AOT the compiler-lowered `() => value` comes back as a bare ConstantExpression.
+    private static Expression Capture<TKey>(TKey value) =>
+        Expression.Property
+        (
+            Expression.Constant(new BoundHolder<TKey>(value)),
+            BoundHolder<TKey>.ValueProperty
+        );
+
+
+
+    private sealed class BoundHolder<TKey>
     {
-        Expression<Func<TKey>> captured = () => value;
-        return captured.Body;
+        public static readonly PropertyInfo ValueProperty = typeof(BoundHolder<TKey>).GetProperty(nameof(Value))!;
+
+
+
+        public BoundHolder(TKey value)
+        {
+            Value = value;
+        }
+
+
+
+        public TKey Value { get; }
     }
 
 
