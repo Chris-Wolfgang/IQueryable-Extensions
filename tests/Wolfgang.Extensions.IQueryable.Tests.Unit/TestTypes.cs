@@ -3,7 +3,6 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Wolfgang.Extensions.IQueryable.Tests.Unit;
 
-[ExcludeFromCodeCoverage]
 internal sealed class Product
 {
     public Product(string name, decimal price)
@@ -27,7 +26,6 @@ internal sealed class Product
 /// Implements <see cref="IComparable{T}"/> explicitly and defines no comparison operators, so
 /// the filter has to compare through the interface.
 /// </summary>
-[ExcludeFromCodeCoverage]
 [SuppressMessage
 (
     "Design",
@@ -36,11 +34,17 @@ internal sealed class Product
 )]
 [SuppressMessage
 (
+    "Design",
+    "MA0096:A class that implements IComparable<T> should also implement IEquatable<T>",
+    Justification = "No test compares two Level instances for equality; an Equals the suite never calls would be dead test code."
+)]
+[SuppressMessage
+(
     "Major Code Smell",
     "S1210:\"Equals\" and the comparison operators should be overridden when implementing \"IComparable\"",
     Justification = "Same reason as MA0097: the fixture must have no comparison operators."
 )]
-internal sealed class Level : IComparable<Level>, IEquatable<Level>
+internal sealed class Level : IComparable<Level>
 {
     public Level(int value)
     {
@@ -54,16 +58,53 @@ internal sealed class Level : IComparable<Level>, IEquatable<Level>
 
 
     int IComparable<Level>.CompareTo(Level? other) => other is null ? 1 : Value.CompareTo(other.Value);
+}
 
 
 
-    public bool Equals(Level? other) => other is not null && Value == other.Value;
+/// <summary>
+/// Defines <c>&gt;</c> and <c>&lt;</c> but not <c>&gt;=</c> and <c>&lt;=</c> (C# only requires
+/// each pair together), so <c>WhereBetween</c> can use its operators while
+/// <c>WhereInRange</c> has to fall back to <c>CompareTo</c>.
+/// </summary>
+[SuppressMessage
+(
+    "Design",
+    "MA0097:A class that implements IComparable<T> or IComparable should override comparison operators",
+    Justification = "The fixture exists to model a type with only one operator pair."
+)]
+[SuppressMessage
+(
+    "Major Code Smell",
+    "S1210:\"Equals\" and the comparison operators should be overridden when implementing \"IComparable\"",
+    Justification = "Same reason as MA0097: the fixture must define only > and <."
+)]
+[SuppressMessage
+(
+    "Design",
+    "MA0096:A class that implements IComparable<T> should also implement IEquatable<T>",
+    Justification = "No test compares two Grade instances for equality; an Equals the suite never calls would be dead test code."
+)]
+internal sealed class Grade : IComparable<Grade>
+{
+    public Grade(int value)
+    {
+        Value = value;
+    }
 
 
 
-    public override bool Equals(object? obj) => Equals(obj as Level);
+    public int Value { get; }
 
 
 
-    public override int GetHashCode() => Value;
+    public static bool operator >(Grade left, Grade right) => left.Value > right.Value;
+
+
+
+    public static bool operator <(Grade left, Grade right) => left.Value < right.Value;
+
+
+
+    public int CompareTo(Grade? other) => other is null ? 1 : Value.CompareTo(other.Value);
 }
