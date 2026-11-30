@@ -1,0 +1,81 @@
+name: "Continuous Fuzz"
+
+# Long-running counterpart of tests/Wolfgang.Extensions.IQueryable.Tests.Fuzz.
+# PR CI runs those FsCheck properties at the default 100 cases each; this weekly run scales every
+# [FuzzProperty] to 100,000 cases through FSCHECK_MAX_TESTS. A failure uploads the TRX log (FsCheck
+# prints the shrunk counter-example and a Replay seed) and files an issue; pass the seed as
+# [FuzzProperty(Replay = "...")] to replay the case locally, then commit a regression test.
+#
+# The job that runs the code holds a read-only token; the issue is filed by a separate job that
+# never checks out or runs anything.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 8 * * 6'  # weekly Saturday 08:00 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fuzz:
+    name: "Run fuzz properties (100,000 cases per property)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Run fuzz properties
+        env:
+          FSCHECK_MAX_TESTS: '100000'
+        run: >
+          dotnet test tests/Wolfgang.Extensions.IQueryable.Tests.Fuzz/Wolfgang.Extensions.IQueryable.Tests.Fuzz.csproj
+          --configuration Release
+          --logger "console;verbosity=detailed"
+          --logger "trx;LogFileName=fuzz.trx"
+          --results-directory fuzz-results
+
+      - name: Upload fuzz results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: fuzz-results
+          path: fuzz-results/
+          retention-days: 30
+
+  report:
+    name: "File an issue on failure"
+    needs: fuzz
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write  # to file an issue on a fuzz-discovered failure
+    steps:
+      - name: File an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          body=$(printf '%s\n\n%s\n\n%s\n' \
+            "The weekly \`fuzz.yaml\` run failed at 100,000 cases per property." \
+            "Run: ${RUN_URL} (the \`fuzz-results\` artifact holds the TRX log)." \
+            "FsCheck's failure message names the shrunk counter-example and a Replay seed. Add it as \`[FuzzProperty(Replay = \"<seed>\")]\` on the failing property to replay the case locally, then commit a regression test.")
+          gh issue create \
+            --repo "$REPO" \
+            --title "Continuous fuzz found a failing case ($(date -u +%Y-%m-%d))" \
+            --label "kind:fuzz-finding" \
+            --body "$body"
