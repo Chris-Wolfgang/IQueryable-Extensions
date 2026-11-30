@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -54,7 +55,7 @@ public static class QueryableRangeExtensions
     /// var midRange = prices.WhereBetween(p =&gt; p, 10m, 100m);   // 50
     /// </code>
     /// </example>
-    public static IQueryable<TSource> WhereBetween<TSource, TKey>
+    public static IQueryable<TSource> WhereBetween<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         this IQueryable<TSource> source,
         Expression<Func<TSource, TKey>> keySelector,
@@ -107,7 +108,7 @@ public static class QueryableRangeExtensions
     /// var q2 = orderDates.WhereInRange(d =&gt; d, new DateTime(2026, 4, 1), new DateTime(2026, 6, 30));   // Apr 1, Jun 30
     /// </code>
     /// </example>
-    public static IQueryable<TSource> WhereInRange<TSource, TKey>
+    public static IQueryable<TSource> WhereInRange<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         this IQueryable<TSource> source,
         Expression<Func<TSource, TKey>> keySelector,
@@ -138,7 +139,7 @@ public static class QueryableRangeExtensions
     /// over the selector's own parameter, so the result is a plain predicate a provider can
     /// translate.
     /// </summary>
-    private static Expression<Func<TSource, bool>> BuildRangePredicate<TSource, TKey>
+    private static Expression<Func<TSource, bool>> BuildRangePredicate<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         Expression<Func<TSource, TKey>> keySelector,
         TKey lowerBound,
@@ -162,37 +163,17 @@ public static class QueryableRangeExtensions
 
 
 
-    // A member access on a constant holder, the shape of a captured local, so providers
-    // parameterize the bound instead of inlining it as a SQL literal. Built explicitly: under
-    // Native AOT the compiler-lowered `() => value` comes back as a bare ConstantExpression.
-    private static Expression Capture<TKey>(TKey value) =>
-        Expression.Property
-        (
-            Expression.Constant(new BoundHolder<TKey>(value)),
-            BoundHolder<TKey>.ValueProperty
-        );
-
-
-
-    private sealed class BoundHolder<TKey>
+    // A member access on a closure, exactly what the compiler emits for a captured local, so
+    // providers parameterize the bound instead of inlining it as a SQL literal.
+    private static Expression Capture<TKey>(TKey value)
     {
-        public static readonly PropertyInfo ValueProperty = typeof(BoundHolder<TKey>).GetProperty(nameof(Value))!;
-
-
-
-        public BoundHolder(TKey value)
-        {
-            Value = value;
-        }
-
-
-
-        public TKey Value { get; }
+        Expression<Func<TKey>> captured = () => value;
+        return captured.Body;
     }
 
 
 
-    private static Expression Compare<TKey>(Expression key, Expression bound, ExpressionType comparison)
+    private static Expression Compare<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>(Expression key, Expression bound, ExpressionType comparison)
         where TKey : IComparable<TKey>
     {
         if (OperatorSupport<TKey>.HasComparisonOperators)
@@ -224,8 +205,11 @@ public static class QueryableRangeExtensions
 
 
     // Whether expression trees can apply > / < / >= / <= to TKey directly (built-in numeric
-    // types, or a type that defines the operators). Probed once per TKey.
-    private static class OperatorSupport<TKey>
+    // types, or a type that defines the operators). Probed once per TKey. Expression.GreaterThan
+    // finds a user-defined operator (decimal's op_GreaterThan, say) by reflection, so TKey keeps
+    // its public methods under trimming; without that, Native AOT strips the operator metadata,
+    // the probe fails and the predicate takes the CompareTo path the JIT never takes.
+    private static class OperatorSupport<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     {
         public static readonly bool HasComparisonOperators = Probe();
 

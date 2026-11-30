@@ -1,0 +1,26 @@
+#if !NET5_0_OR_GREATER
+// The trimming annotations ship in the BCL from .NET 5. The trimmer and the Native AOT compiler
+// only run against the net8.0+ builds, so on net462 / netstandard2.0 this internal copy exists
+// purely so the annotated source compiles; it has no effect there.
+namespace System.Diagnostics.CodeAnalysis;
+
+[ExcludeFromCodeCoverage]
+[AttributeUsage
+(
+    AttributeTargets.Field | AttributeTargets.ReturnValue | AttributeTargets.GenericParameter |
+    AttributeTargets.Parameter | AttributeTargets.Property | AttributeTargets.Method |
+    AttributeTargets.Class | AttributeTargets.Interface | AttributeTargets.Struct,
+    Inherited = false
+)]
+internal sealed class DynamicallyAccessedMembersAttribute : Attribute
+{
+    public DynamicallyAccessedMembersAttribute(DynamicallyAccessedMemberTypes memberTypes)
+    {
+        MemberTypes = memberTypes;
+    }
+
+
+
+    public DynamicallyAccessedMemberTypes MemberTypes { get; }
+}
+#endif
