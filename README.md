@@ -66,10 +66,18 @@ They are the `IQueryable<T>` counterparts of `IsBetween` / `IsInRange` from
 those inside a `Where` lambda gives the provider an opaque method call it cannot translate; these
 methods build the comparison as an expression tree instead:
 
-- A key type with comparison operators (numbers, `DateTime`, `DateTimeOffset`, `TimeSpan`, `decimal`, ...) gets plain `>` / `<` / `>=` / `<=`.
-- A `string` key gets `string.CompareTo(string)`, which EF Core rewrites to a SQL comparison.
-- Any other `IComparable<T>` key compares through `IComparable<T>.CompareTo`, which works in memory but a provider may not translate.
+| Key type | Comparison built | Translation |
+|---|---|---|
+| Numbers, `decimal`, `DateTime`, `DateOnly`, `char` and other types with comparison operators | `>` / `<` / `>=` / `<=` | Translated by providers that support the type |
+| `string` | `string.CompareTo(string)` | EF Core rewrites it to a SQL comparison |
+| `Guid` | Operators on .NET 7 and later; `IComparable<Guid>.CompareTo` on .NET Framework | Depends on the provider |
+| Any other `IComparable<T>` type (for example `bool`, or your own type without operators) | `IComparable<T>.CompareTo` | Works in memory; EF Core does not translate it |
+
 - The bounds are captured like local variables, so providers send them as query parameters, not SQL literals.
+- Whether a comparison reaches the database is the provider's decision. For example, EF Core's SQLite provider does not translate comparisons on `DateTimeOffset` or `TimeSpan`.
+- Nullable value types (`decimal?`, `DateTime?`) and enums do not implement `IComparable<T>` of themselves, so they do not compile as keys. Select the value (`x => x.Price!.Value` after filtering out nulls) or cast the enum to its number.
+- If the lower bound is above the upper bound, the query returns nothing.
+- In memory, `string` keys compare with the current culture; in the database, the column's collation decides.
 
 **Examples:**
 ```csharp
