@@ -209,9 +209,13 @@ public static class QueryableRangeExtensions
     // finds a user-defined operator (decimal's op_GreaterThan, say) by reflection, so TKey keeps
     // its public methods under trimming; without that, Native AOT strips the operator metadata,
     // the probe fails and the predicate takes the CompareTo path the JIT never takes.
+    // The per-TKey static field is the point: each closed type caches its own probe result.
+    // ReSharper disable once StaticMemberInGenericType
+#pragma warning disable S2743 // Static fields should not be used in generic types
     private static class OperatorSupport<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     {
         public static readonly bool HasComparisonOperators = Probe();
+#pragma warning restore S2743
 
 
 

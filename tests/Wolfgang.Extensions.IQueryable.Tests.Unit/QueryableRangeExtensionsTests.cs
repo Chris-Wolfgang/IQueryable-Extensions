@@ -8,7 +8,7 @@ namespace Wolfgang.Extensions.IQueryable.Tests.Unit;
 /// The predicate <see cref="QueryableRangeExtensions"/> builds, and its argument checks. These
 /// tests only inspect expression trees (over <see cref="RecordingQueryable{T}"/>), so they also
 /// run in the Native AOT suite; the ones that run a query are in
-/// <see cref="QueryableRangeExtensionsInMemoryTests"/>.
+/// <c>QueryableRangeExtensionsInMemoryTests</c> (not linked into the AOT suite, so not a cref).
 /// </summary>
 public class QueryableRangeExtensionsTests
 {
