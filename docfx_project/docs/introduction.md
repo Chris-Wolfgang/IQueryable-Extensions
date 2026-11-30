@@ -4,7 +4,7 @@ Welcome to Wolfgang.Extensions.IQueryable!
 
 ## Overview
 
-Extension methods for IQueryable<T> that LINQ providers translate server-side
+Extension methods for IQueryable<T> that LINQ providers such as EF Core translate to server-side SQL
 
 <!-- Add your project overview here -->
 

@@ -1,0 +1,22 @@
+{
+  "template": "Chris-Wolfgang/repo-template",
+  "commit": "21bbf7d417b987537bd703abc6460deb262747cc",
+  "updated": "2026-11-29",
+  "placeholders": {
+    "COPYRIGHT_HOLDER": "Chris Wolfgang",
+    "DOCS_URL": "https://Chris-Wolfgang.github.io/IQueryable-Extensions/",
+    "GITHUB_OWNER": "Chris-Wolfgang",
+    "GITHUB_REPO_URL": "https://github.com/Chris-Wolfgang/IQueryable-Extensions",
+    "GITHUB_USERNAME": "@Chris-Wolfgang",
+    "LICENSE_TYPE": "MIT",
+    "NUGET_STATUS": "Coming soon to NuGet.org",
+    "PACKAGE_NAME": "Wolfgang.Extensions.IQueryable",
+    "PROJECT_DESCRIPTION": "Extension methods for IQueryable<T> that LINQ providers such as EF Core translate to server-side SQL",
+    "PROJECT_NAME": "Wolfgang.Extensions.IQueryable",
+    "REPO_NAME": "IQueryable-Extensions",
+    "TEMPLATE_REPO_NAME": "repo-template",
+    "TEMPLATE_REPO_OWNER": "Chris-Wolfgang",
+    "YEAR": "2026"
+  },
+  "note": "Written by scripts/setup.ps1 and scripts/upgrade.ps1; the template commit this repository last took template-managed files from, and the placeholder values setup used."
+}
