@@ -16,15 +16,11 @@ namespace System.Diagnostics.CodeAnalysis;
 )]
 internal sealed class DynamicallyAccessedMembersAttribute : Attribute
 {
+    // Only the constructor signature matters: nothing reads the argument on these targets, so it
+    // is not stored (a stored-but-unread MemberTypes property is itself an InspectCode finding).
     public DynamicallyAccessedMembersAttribute(DynamicallyAccessedMemberTypes memberTypes)
     {
-        MemberTypes = memberTypes;
+        _ = memberTypes;
     }
-
-
-
-    // Mirrors the BCL attribute's shape; nothing reads it on these targets.
-    // ReSharper disable once UnusedAutoPropertyAccessor.Global
-    public DynamicallyAccessedMemberTypes MemberTypes { get; }
 }
 #endif
