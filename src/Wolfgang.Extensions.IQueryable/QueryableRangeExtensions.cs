@@ -7,22 +7,47 @@ using System.Reflection;
 namespace Wolfgang.Extensions.IQueryable;
 
 /// <summary>
-/// Range filters for <see cref="IQueryable{T}"/> that a LINQ provider (Entity Framework Core,
-/// Entity Framework 6, ...) can translate to a server-side comparison. They are the queryable
+/// Range filters for <see cref="IQueryable{T}"/> that a LINQ provider such as Entity Framework
+/// Core can translate to a server-side comparison. They are the queryable
 /// counterparts of <c>IsBetween</c> and <c>IsInRange</c> from <c>Wolfgang.Extensions.IComparable</c>,
 /// which are opaque method calls to a provider and force client-side evaluation.
 /// </summary>
 /// <remarks>
-/// The filter is built as an expression tree. When <c>TKey</c> defines the comparison operators
-/// (numeric types, <see cref="DateTime"/>, <see cref="DateTimeOffset"/>, <see cref="TimeSpan"/>,
-/// <see cref="decimal"/>, ...) it uses them, which providers translate to <c>&gt;</c>,
-/// <c>&lt;</c>, <c>&gt;=</c> and <c>&lt;=</c>. Otherwise it uses <c>key.CompareTo(bound) &gt; 0</c>
-/// and the like. The choice is made per operator: a type that defines <c>&gt;</c> and
-/// <c>&lt;</c> but not <c>&gt;=</c> and <c>&lt;=</c> gets its operators in
-/// <c>WhereBetween</c> and <c>CompareTo</c> in <c>WhereInRange</c>. For <see cref="string"/> that is <see cref="string.CompareTo(string)"/>, which
-/// EF Core translates to a SQL comparison. Other types without operators compare through
-/// <see cref="IComparable{T}.CompareTo"/>, which a provider may not translate. The bounds are
-/// captured as closure values, so providers send them as query parameters.
+/// <para>
+/// The filter is built as an expression tree. When <c>TKey</c> defines a comparison operator
+/// (numeric types, <see cref="decimal"/>, <see cref="DateTime"/>, <see cref="char"/>, ...) the
+/// filter uses it, which providers translate to <c>&gt;</c>, <c>&lt;</c>, <c>&gt;=</c> and
+/// <c>&lt;=</c>. Otherwise it uses <c>key.CompareTo(bound) &gt; 0</c> and the like. The choice
+/// is made per operator: a type that defines <c>&gt;</c> and <c>&lt;</c> but not <c>&gt;=</c>
+/// and <c>&lt;=</c> gets its operators in <c>WhereBetween</c> and <c>CompareTo</c> in
+/// <c>WhereInRange</c>. For <see cref="string"/> the call is
+/// <see cref="string.CompareTo(string)"/>, which EF Core translates to a SQL comparison. Other
+/// types without operators compare through <see cref="IComparable{T}.CompareTo"/>, which works
+/// in memory but EF Core does not translate.
+/// </para>
+/// <para>
+/// Whether a comparison reaches the database is the provider's decision. EF Core's SQLite
+/// provider, for example, does not translate comparisons on <see cref="DateTimeOffset"/> or
+/// <see cref="TimeSpan"/>. <see cref="Guid"/> defines the comparison operators from .NET 7; on
+/// .NET Framework it compares through <c>CompareTo</c>.
+/// </para>
+/// <para>
+/// The bounds are captured as closure values, so providers send them as query parameters. If
+/// the lower bound is above the upper bound, no element matches; the bounds are not swapped.
+/// The key selector's body appears twice in the predicate, so an in-memory query evaluates it
+/// twice per element.
+/// </para>
+/// <para>
+/// For <see cref="string"/> keys an in-memory query compares with the current culture, while a
+/// database compares with the column's collation, so the two can disagree on mixed-case or
+/// accented text.
+/// </para>
+/// <para>
+/// <c>TKey</c> must implement <see cref="IComparable{T}"/> of itself. Nullable value types
+/// (<c>decimal?</c>, <c>DateTime?</c>) and enums do not, so they cannot be keys: select the
+/// value (<c>x =&gt; x.Price!.Value</c>, after filtering out the nulls) or cast the enum to its
+/// underlying number.
+/// </para>
 /// </remarks>
 public static class QueryableRangeExtensions
 {
@@ -53,8 +78,11 @@ public static class QueryableRangeExtensions
     ///
     /// var prices = new[] { 5m, 10m, 50m, 100m, 150m }.AsQueryable();
     ///
-    /// // With EF Core this becomes: WHERE Price &gt; @lower AND Price &lt; @upper
     /// var midRange = prices.WhereBetween(p =&gt; p, 10m, 100m);   // 50
+    ///
+    /// // On an EF Core query the same call is evaluated by the database:
+    /// //   db.Products.WhereBetween(p =&gt; p.Price, 10m, 100m)
+    /// //   WHERE Price &gt; @lower AND Price &lt; @upper
     /// </code>
     /// </example>
     public static IQueryable<TSource> WhereBetween<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
@@ -106,8 +134,11 @@ public static class QueryableRangeExtensions
     ///
     /// var orderDates = new[] { new DateTime(2026, 3, 31), new DateTime(2026, 4, 1), new DateTime(2026, 6, 30) }.AsQueryable();
     ///
-    /// // With EF Core this becomes: WHERE OrderDate &gt;= @start AND OrderDate &lt;= @end
     /// var q2 = orderDates.WhereInRange(d =&gt; d, new DateTime(2026, 4, 1), new DateTime(2026, 6, 30));   // Apr 1, Jun 30
+    ///
+    /// // On an EF Core query the same call is evaluated by the database:
+    /// //   db.Orders.WhereInRange(o =&gt; o.OrderDate, start, end)
+    /// //   WHERE OrderDate &gt;= @start AND OrderDate &lt;= @end
     /// </code>
     /// </example>
     public static IQueryable<TSource> WhereInRange<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
