@@ -4,17 +4,17 @@ Welcome to Wolfgang.Extensions.IQueryable!
 
 ## Overview
 
-Extension methods for IQueryable<T> that LINQ providers such as EF Core translate to server-side SQL
+Extension methods for `IQueryable<T>` that LINQ providers such as EF Core translate to server-side SQL.
 
-<!-- Add your project overview here -->
+The package adds two range filters, `WhereBetween` and `WhereInRange`. They are the `IQueryable<T>` counterparts of `IsBetween` and `IsInRange` from [Wolfgang.Extensions.IComparable](https://github.com/Chris-Wolfgang/IComparable-Extensions). Calling those inside a `Where` lambda gives the provider an opaque method call that it cannot translate, so the filter either fails or runs on the client. These methods build the comparison as an expression tree instead, so the database does the filtering.
 
 ## Key Features
 
-<!-- List the main features of your project. For example:
-- Feature 1: Description
-- Feature 2: Description
-- Feature 3: Description
--->
+- **`WhereBetween`**: keeps the elements whose key is strictly between the two bounds.
+- **`WhereInRange`**: keeps the elements whose key is within the two bounds, both inclusive.
+- **Server-side evaluation**: key types with comparison operators become plain `>` / `<` / `>=` / `<=`, and `string` keys become a SQL comparison under EF Core.
+- **Parameterized bounds**: the bounds are sent as query parameters, not as SQL literals.
+- **Trim- and Native-AOT-compatible** on .NET 8.0 and later.
 
 ## Getting Help
 
