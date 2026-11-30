@@ -75,6 +75,37 @@ public class QueryableRangeExtensionsTests
 
 
     [Fact]
+    public void WhereBetween_when_key_defines_only_greater_and_less_than_uses_those_operators()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Grade>().WhereBetween(g => g, new Grade(1), new Grade(4)));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+
+        Assert.Equal("op_GreaterThan", lower.Method?.Name);
+        Assert.Equal("op_LessThan", upper.Method?.Name);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_defines_only_greater_and_less_than_compares_through_CompareTo()
+    {
+        // Grade has no >= or <=; building them directly would throw InvalidOperationException.
+        var predicate = PredicateOf(new RecordingQueryable<Grade>().WhereInRange(g => g, new Grade(1), new Grade(4)));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+
+        Assert.Equal(ExpressionType.GreaterThanOrEqual, lower.NodeType);
+        Assert.Equal(typeof(IComparable<Grade>), ((MethodCallExpression)lower.Left).Method.DeclaringType);
+        Assert.Equal(ExpressionType.LessThanOrEqual, upper.NodeType);
+        Assert.Equal(typeof(IComparable<Grade>), ((MethodCallExpression)upper.Left).Method.DeclaringType);
+    }
+
+
+
+    [Fact]
     public void WhereBetween_captures_the_bounds_as_closure_members_not_constants()
     {
         // A member access on a closure is what providers turn into a query parameter; a

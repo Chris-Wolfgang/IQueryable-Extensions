@@ -67,3 +67,52 @@ internal sealed class Level : IComparable<Level>, IEquatable<Level>
 
     public override int GetHashCode() => Value;
 }
+
+
+
+/// <summary>
+/// Defines <c>&gt;</c> and <c>&lt;</c> but not <c>&gt;=</c> and <c>&lt;=</c> (C# only requires
+/// each pair together), so <c>WhereBetween</c> can use its operators while
+/// <c>WhereInRange</c> has to fall back to <c>CompareTo</c>.
+/// </summary>
+[SuppressMessage
+(
+    "Design",
+    "MA0097:A class that implements IComparable<T> or IComparable should override comparison operators",
+    Justification = "The fixture exists to model a type with only one operator pair."
+)]
+[SuppressMessage
+(
+    "Major Code Smell",
+    "S1210:\"Equals\" and the comparison operators should be overridden when implementing \"IComparable\"",
+    Justification = "Same reason as MA0097: the fixture must define only > and <."
+)]
+[SuppressMessage
+(
+    "Design",
+    "MA0096:A class that implements IComparable<T> should also implement IEquatable<T>",
+    Justification = "No test compares two Grade instances for equality; an Equals the suite never calls would be dead test code."
+)]
+internal sealed class Grade : IComparable<Grade>
+{
+    public Grade(int value)
+    {
+        Value = value;
+    }
+
+
+
+    public int Value { get; }
+
+
+
+    public static bool operator >(Grade left, Grade right) => left.Value > right.Value;
+
+
+
+    public static bool operator <(Grade left, Grade right) => left.Value < right.Value;
+
+
+
+    public int CompareTo(Grade? other) => other is null ? 1 : Value.CompareTo(other.Value);
+}

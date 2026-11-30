@@ -125,6 +125,34 @@ public class QueryableRangeExtensionsInMemoryTests
 
 
 
+    [Fact]
+    public void WhereBetween_when_key_defines_only_greater_and_less_than_keeps_the_strictly_inside_elements()
+    {
+        var grades = new[] { new Grade(1), new Grade(2), new Grade(3), new Grade(4) }.AsQueryable();
+
+        var values = grades
+            .WhereBetween(g => g, new Grade(1), new Grade(4))
+            .Select(g => g.Value);
+
+        Assert.Equal(new[] { 2, 3 }, values.ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_defines_only_greater_and_less_than_keeps_the_bounds_too()
+    {
+        var grades = new[] { new Grade(1), new Grade(2), new Grade(3), new Grade(4) }.AsQueryable();
+
+        var values = grades
+            .WhereInRange(g => g, new Grade(2), new Grade(3))
+            .Select(g => g.Value);
+
+        Assert.Equal(new[] { 2, 3 }, values.ToArray());
+    }
+
+
+
     // The reference the filters must agree with: the same CompareTo calls the in-memory
     // IsBetween / IsInRange of Wolfgang.Extensions.IComparable make.
     private static bool IsBetween<T>(T value, T lower, T upper) where T : IComparable<T> =>
