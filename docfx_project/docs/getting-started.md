@@ -1,17 +1,15 @@
 # Getting Started
 
-This guide will help you quickly get up and running with Wolfgang.Extensions.IQueryable.
+This guide shows how to install Wolfgang.Extensions.IQueryable and filter a query by a range.
 
 ## Prerequisites
 
-<!-- List any prerequisites needed. For example:
-- .NET 11.0 SDK or later (see Supported Frameworks in the README for the runtimes the package targets)
-- Visual Studio 2022 or Visual Studio Code
--->
+- A project that targets .NET Framework 4.6.2 or later, .NET Standard 2.0, or .NET 8.0 or later.
+- A LINQ provider that exposes `IQueryable<T>`, such as Entity Framework Core. The methods also work on in-memory data through `AsQueryable()`.
 
 ## Installation
 
-### Via NuGet Package Manager
+### Via the .NET CLI
 
 ```bash
 dotnet add package Wolfgang.Extensions.IQueryable
@@ -25,26 +23,81 @@ Install-Package Wolfgang.Extensions.IQueryable
 
 ## Quick Start
 
-<!-- Add a quick start example. For example: -->
+Add the namespace, then call `WhereBetween` or `WhereInRange` on any `IQueryable<T>`:
 
 ```csharp
-// Add your quick start code example here
-// This should show the simplest way to use your library
-
+using Microsoft.EntityFrameworkCore;
 using Wolfgang.Extensions.IQueryable;
 
-// Example usage
+// Both bounds inclusive. EF Core sends this to the database as
+//   WHERE "o"."Total" >= @lower AND "o"."Total" <= @upper
+var midSizedOrders = await db.Orders
+    .WhereInRange(o => o.Total, 100m, 500m)
+    .ToListAsync();
+
+// Both bounds exclusive:
+//   WHERE "o"."Placed" > @lower AND "o"."Placed" < @upper
+var duringQ2 = await db.Orders
+    .WhereBetween(o => o.Placed, new DateTime(2026, 3, 31), new DateTime(2026, 7, 1))
+    .ToListAsync();
 ```
+
+| Method | Bounds | Comparison |
+|---|---|---|
+| `WhereBetween(keySelector, lowerBound, upperBound)` | Both exclusive | `lowerBound < key < upperBound` |
+| `WhereInRange(keySelector, lowerBound, upperBound)` | Both inclusive | `lowerBound <= key <= upperBound` |
+
+The bounds are captured the way a local variable is, so the provider sends them as query parameters and not as SQL literals.
+
+## Which key types work
+
+The key type must implement `IComparable<T>` of itself. How the comparison is built depends on the type:
+
+| Key type | Comparison built | Translation |
+|---|---|---|
+| Numbers, `decimal`, `DateTime`, `DateOnly`, `char` and other types with comparison operators | `>` / `<` / `>=` / `<=` | Translated by providers that support the type |
+| `string` | `string.CompareTo(string)` | EF Core rewrites it to a SQL comparison |
+| `Guid` | Operators on .NET 7 and later; `IComparable<Guid>.CompareTo` on .NET Framework | Depends on the provider |
+| Any other `IComparable<T>` type (for example `bool`, or your own type without operators) | `IComparable<T>.CompareTo` | Works in memory; EF Core does not translate it |
+
+Whether a comparison reaches the database is the provider's decision. For example, EF Core's SQLite provider does not translate comparisons on `DateTimeOffset` or `TimeSpan`.
+
+## Common Issues
+
+### A nullable column does not compile
+
+`decimal?`, `DateTime?` and other nullable value types do not implement `IComparable<T>`, so `WhereBetween(o => o.Discount, 1m, 5m)` on a `decimal?` property fails with CS0313. Filter the nulls out and select the value:
+
+```csharp
+var discounted = db.Orders
+    .Where(o => o.Discount != null)
+    .WhereInRange(o => o.Discount!.Value, 1m, 5m);
+```
+
+### An enum key does not compile
+
+Enums implement only the non-generic `IComparable`, so they fail with CS0315. Compare the underlying number instead:
+
+```csharp
+var open = db.Orders.WhereInRange(o => (int)o.Status, (int)Status.New, (int)Status.Shipped);
+```
+
+### "The LINQ expression could not be translated"
+
+The provider cannot translate the comparison for that key type. See [Which key types work](#which-key-types-work).
+
+### The lower bound is above the upper bound
+
+No element can satisfy both comparisons, so the query returns nothing. The bounds are not swapped.
+
+### String results differ between memory and the database
+
+In memory, strings are compared with `string.CompareTo`, which uses the current culture. In the database, the column's collation decides. Results can differ for mixed case or accented text.
 
 ## Next Steps
 
 - Explore the [API Reference](../api/index.md) for detailed documentation
 - Read the [Introduction](introduction.md) to learn more about Wolfgang.Extensions.IQueryable
-- Check out example projects in the [GitHub repository](https://github.com/Chris-Wolfgang/IQueryable-Extensions)
-
-## Common Issues
-
-<!-- Add common issues and their solutions here -->
 
 ## Additional Resources
 
