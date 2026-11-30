@@ -13,7 +13,7 @@ namespace Wolfgang.Extensions.IQueryable.Tests.Unit;
 public class QueryableRangeExtensionsTests
 {
     [Fact]
-    public void WhereBetween_on_a_type_with_operators_builds_a_plain_comparison()
+    public void WhereBetween_when_key_has_operators_builds_plain_comparisons()
     {
         var predicate = PredicateOf(new RecordingQueryable<Product>().WhereBetween(p => p.Price, 10m, 100m));
 
@@ -24,7 +24,7 @@ public class QueryableRangeExtensionsTests
 
 
     [Fact]
-    public void WhereInRange_on_a_type_with_operators_builds_inclusive_comparisons()
+    public void WhereInRange_when_key_has_operators_builds_inclusive_comparisons()
     {
         var predicate = PredicateOf(new RecordingQueryable<Product>().WhereInRange(p => p.Price, 10m, 100m));
 
@@ -35,20 +35,7 @@ public class QueryableRangeExtensionsTests
 
 
     [Fact]
-    public void WhereBetween_on_a_type_without_operators_compares_through_CompareTo()
-    {
-        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereBetween(p => p.Name, "d", "r"));
-
-        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
-        var call = (MethodCallExpression)lower.Left;
-
-        Assert.Equal(nameof(IComparable<string>.CompareTo), call.Method.Name);
-    }
-
-
-
-    [Fact]
-    public void WhereBetween_on_a_string_key_calls_string_CompareTo_directly()
+    public void WhereBetween_when_key_is_string_calls_string_CompareTo_directly()
     {
         // EF Core rewrites string.CompareTo(string) to a SQL comparison; a call through the
         // IComparable<string> interface behind a Convert fails translation.
@@ -57,13 +44,14 @@ public class QueryableRangeExtensionsTests
         var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
         var call = (MethodCallExpression)lower.Left;
 
+        Assert.Equal(nameof(string.CompareTo), call.Method.Name);
         Assert.Equal(typeof(string), call.Method.DeclaringType);
     }
 
 
 
     [Fact]
-    public void WhereBetween_on_a_key_without_operators_or_string_compares_through_the_interface()
+    public void WhereBetween_when_key_has_no_operators_and_is_not_string_compares_through_the_interface()
     {
         var predicate = PredicateOf(new RecordingQueryable<Level>().WhereBetween(l => l, new Level(1), new Level(4)));
 
@@ -75,21 +63,84 @@ public class QueryableRangeExtensionsTests
 
 
     [Fact]
-    public void WhereBetween_captures_the_bounds_as_closure_members_not_constants()
+    public void WhereInRange_when_key_has_no_operators_and_is_not_string_compares_through_the_interface()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Level>().WhereInRange(l => l, new Level(1), new Level(4)));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+
+        Assert.Equal(ExpressionType.GreaterThanOrEqual, lower.NodeType);
+        Assert.Equal(typeof(IComparable<Level>), ((MethodCallExpression)lower.Left).Method.DeclaringType);
+        Assert.Equal(ExpressionType.LessThanOrEqual, upper.NodeType);
+        Assert.Equal(typeof(IComparable<Level>), ((MethodCallExpression)upper.Left).Method.DeclaringType);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_key_defines_only_greater_and_less_than_uses_those_operators()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Grade>().WhereBetween(g => g, new Grade(1), new Grade(4)));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+
+        Assert.Equal("op_GreaterThan", lower.Method?.Name);
+        Assert.Equal("op_LessThan", upper.Method?.Name);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_defines_only_greater_and_less_than_compares_through_CompareTo()
+    {
+        // Grade has no >= or <=; building them directly would throw InvalidOperationException.
+        var predicate = PredicateOf(new RecordingQueryable<Grade>().WhereInRange(g => g, new Grade(1), new Grade(4)));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+
+        Assert.Equal(ExpressionType.GreaterThanOrEqual, lower.NodeType);
+        Assert.Equal(typeof(IComparable<Grade>), ((MethodCallExpression)lower.Left).Method.DeclaringType);
+        Assert.Equal(ExpressionType.LessThanOrEqual, upper.NodeType);
+        Assert.Equal(typeof(IComparable<Grade>), ((MethodCallExpression)upper.Left).Method.DeclaringType);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_called_captures_the_bounds_as_closure_members_not_constants()
     {
         // A member access on a closure is what providers turn into a query parameter; a
         // ConstantExpression would be inlined into the SQL text.
         var predicate = PredicateOf(new RecordingQueryable<Product>().WhereBetween(p => p.Price, 10m, 100m));
 
         var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
 
         Assert.Equal(ExpressionType.MemberAccess, lower.Right.NodeType);
+        Assert.Equal(ExpressionType.MemberAccess, upper.Right.NodeType);
     }
 
 
 
     [Fact]
-    public void WhereBetween_reuses_the_selector_parameter()
+    public void WhereInRange_when_called_captures_the_bounds_as_closure_members_not_constants()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereInRange(p => p.Price, 10m, 100m));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+
+        Assert.Equal(ExpressionType.MemberAccess, lower.Right.NodeType);
+        Assert.Equal(ExpressionType.MemberAccess, upper.Right.NodeType);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_called_reuses_the_selector_parameter()
     {
         Expression<Func<Product, decimal>> selector = p => p.Price;
 

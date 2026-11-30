@@ -10,9 +10,7 @@
     <File Path="global.json" />
     <File Path="LICENSE" />
     <File Path="README.md" />
-    <File Path="REPO-INSTRUCTIONS.md" />
     <File Path="SECURITY.md" />
-    <File Path="TEMPLATE-PLACEHOLDERS.md" />
   </Folder>
   <Folder Name="/.root/.config/">
     <File Path=".config/dotnet-tools.json" />

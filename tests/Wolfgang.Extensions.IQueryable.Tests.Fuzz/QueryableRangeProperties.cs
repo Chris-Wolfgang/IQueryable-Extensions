@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using FsCheck;
 using FsCheck.Fluent;
 
@@ -25,6 +27,26 @@ public class QueryableRangeProperties
     [FuzzProperty]
     public Property WhereInRange_on_int_matches_CompareTo() =>
         Prop.ForAll<NonEmptyArray<int>, int, int>((values, lower, upper) =>
+            values.Get
+                .AsQueryable()
+                .WhereInRange(x => x, lower, upper)
+                .SequenceEqual(values.Get.Where(x => IsInRange(x, lower, upper))));
+
+
+
+    [FuzzProperty]
+    public Property WhereBetween_on_decimal_matches_CompareTo() =>
+        Prop.ForAll<NonEmptyArray<decimal>, decimal, decimal>((values, lower, upper) =>
+            values.Get
+                .AsQueryable()
+                .WhereBetween(x => x, lower, upper)
+                .SequenceEqual(values.Get.Where(x => IsBetween(x, lower, upper))));
+
+
+
+    [FuzzProperty]
+    public Property WhereInRange_on_DateTime_matches_CompareTo() =>
+        Prop.ForAll<NonEmptyArray<DateTime>, DateTime, DateTime>((values, lower, upper) =>
             values.Get
                 .AsQueryable()
                 .WhereInRange(x => x, lower, upper)

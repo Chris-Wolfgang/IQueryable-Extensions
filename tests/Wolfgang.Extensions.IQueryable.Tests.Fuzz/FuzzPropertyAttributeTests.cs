@@ -1,3 +1,5 @@
+using System;
+
 namespace Wolfgang.Extensions.IQueryable.Tests.Fuzz;
 
 public class FuzzPropertyAttributeTests

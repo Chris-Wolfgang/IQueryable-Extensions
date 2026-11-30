@@ -112,13 +112,55 @@ public class QueryableRangeExtensionsInMemoryTests
 
 
     [Fact]
-    public void WhereBetween_on_a_key_without_operators_or_string_keeps_the_strictly_inside_elements()
+    public void WhereBetween_when_key_has_no_operators_and_is_not_string_keeps_the_strictly_inside_elements()
     {
         var levels = new[] { new Level(1), new Level(2), new Level(3), new Level(4) }.AsQueryable();
 
         var values = levels
             .WhereBetween(l => l, new Level(1), new Level(4))
             .Select(l => l.Value);
+
+        Assert.Equal(new[] { 2, 3 }, values.ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_has_no_operators_and_is_not_string_keeps_the_bounds_too()
+    {
+        var levels = new[] { new Level(1), new Level(2), new Level(3), new Level(4) }.AsQueryable();
+
+        var values = levels
+            .WhereInRange(l => l, new Level(2), new Level(3))
+            .Select(l => l.Value);
+
+        Assert.Equal(new[] { 2, 3 }, values.ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_key_defines_only_greater_and_less_than_keeps_the_strictly_inside_elements()
+    {
+        var grades = new[] { new Grade(1), new Grade(2), new Grade(3), new Grade(4) }.AsQueryable();
+
+        var values = grades
+            .WhereBetween(g => g, new Grade(1), new Grade(4))
+            .Select(g => g.Value);
+
+        Assert.Equal(new[] { 2, 3 }, values.ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_defines_only_greater_and_less_than_keeps_the_bounds_too()
+    {
+        var grades = new[] { new Grade(1), new Grade(2), new Grade(3), new Grade(4) }.AsQueryable();
+
+        var values = grades
+            .WhereInRange(g => g, new Grade(2), new Grade(3))
+            .Select(g => g.Value);
 
         Assert.Equal(new[] { 2, 3 }, values.ToArray());
     }
