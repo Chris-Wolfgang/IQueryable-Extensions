@@ -1,6 +1,5 @@
 #if NET8_0_OR_GREATER
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
@@ -151,6 +150,21 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
 
+    [Fact]
+    public async Task WhereInRange_when_key_compares_through_the_interface_is_not_translated()
+    {
+        // bool implements IComparable<bool> but has no comparison operators, so the predicate
+        // calls IComparable<bool>.CompareTo behind a Convert. EF Core does not translate that,
+        // and it throws instead of silently evaluating on the client.
+        await using var context = await CreateSeededContextAsync();
+
+        var query = context.Products.WhereInRange(p => p.Discontinued, false, true);
+
+        Assert.Throws<InvalidOperationException>(() => query.ToQueryString());
+    }
+
+
+
     // Each test gets its own in-memory database; it lives as long as the open connection,
     // which the context owns and closes on dispose.
     private static async Task<ShopContext> CreateSeededContextAsync()
@@ -170,7 +184,7 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
         context.Products.AddRange
         (
-            new Product { Id = 1, Name = "chair", Quantity = 150, Added = new DateTime(2026, 3, 31) },
+            new Product { Id = 1, Name = "chair", Quantity = 150, Added = new DateTime(2026, 3, 31), Discontinued = true },
             new Product { Id = 2, Name = "lamp", Quantity = 100, Added = new DateTime(2026, 4, 1) },
             new Product { Id = 3, Name = "pencil", Quantity = 5, Added = new DateTime(2026, 5, 15) },
             new Product { Id = 4, Name = "ruler", Quantity = 10, Added = new DateTime(2026, 6, 30) },
@@ -184,7 +198,6 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
 
-    [ExcludeFromCodeCoverage]
     private sealed class ShopContext : DbContext
     {
         private readonly SqliteConnection _connection;
@@ -203,14 +216,7 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
 
-        public override void Dispose()
-        {
-            base.Dispose();
-            _connection.Dispose();
-        }
-
-
-
+        // Every test disposes with `await using`, so only the async path exists.
         public override async ValueTask DisposeAsync()
         {
             await base.DisposeAsync();
@@ -220,7 +226,6 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
 
-    [ExcludeFromCodeCoverage]
     private sealed class Product
     {
         public int Id { get; set; }
@@ -236,6 +241,10 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
         public DateTime Added { get; set; }
+
+
+
+        public bool Discontinued { get; set; }
     }
 }
 #endif
