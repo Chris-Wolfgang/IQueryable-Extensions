@@ -113,6 +113,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Wolfgang.Extensions.IQueryable.Tests.Aot/Wolfgang.Extensions.IQueryable.Tests.Aot.csproj" />
+    <Project Path="tests/Wolfgang.Extensions.IQueryable.Tests.Fuzz/Wolfgang.Extensions.IQueryable.Tests.Fuzz.csproj" />
     <Project Path="tests/Wolfgang.Extensions.IQueryable.Tests.Unit/Wolfgang.Extensions.IQueryable.Tests.Unit.csproj" />
   </Folder>
 </Solution>
