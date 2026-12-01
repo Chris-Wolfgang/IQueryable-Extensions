@@ -17,7 +17,9 @@ namespace Wolfgang.Extensions.IQueryable;
 /// (numeric types, <see cref="DateTime"/>, <see cref="DateTimeOffset"/>, <see cref="TimeSpan"/>,
 /// <see cref="decimal"/>, ...) it uses them, which providers translate to <c>&gt;</c>,
 /// <c>&lt;</c>, <c>&gt;=</c> and <c>&lt;=</c>. Otherwise it uses <c>key.CompareTo(bound) &gt; 0</c>
-/// and the like; for <see cref="string"/> that is <see cref="string.CompareTo(string)"/>, which
+/// and the like. The choice is made per operator: a type that defines <c>&gt;</c> and
+/// <c>&lt;</c> but not <c>&gt;=</c> and <c>&lt;=</c> gets its operators in
+/// <c>WhereBetween</c> and <c>CompareTo</c> in <c>WhereInRange</c>. For <see cref="string"/> that is <see cref="string.CompareTo(string)"/>, which
 /// EF Core translates to a SQL comparison. Other types without operators compare through
 /// <see cref="IComparable{T}.CompareTo"/>, which a provider may not translate. The bounds are
 /// captured as closure values, so providers send them as query parameters.
@@ -176,7 +178,7 @@ public static class QueryableRangeExtensions
     private static Expression Compare<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>(Expression key, Expression bound, ExpressionType comparison)
         where TKey : IComparable<TKey>
     {
-        if (OperatorSupport<TKey>.HasComparisonOperators)
+        if (OperatorSupport<TKey>.Has(comparison))
         {
             return Expression.MakeBinary(comparison, key, bound);
         }
@@ -190,7 +192,7 @@ public static class QueryableRangeExtensions
             : Expression.Call
             (
                 Expression.Convert(key, typeof(IComparable<TKey>)),
-                typeof(IComparable<TKey>).GetMethod(nameof(IComparable<TKey>.CompareTo))!,
+                OperatorSupport<TKey>.InterfaceCompareTo,
                 bound
             );
 
@@ -204,27 +206,61 @@ public static class QueryableRangeExtensions
 
 
 
-    // Whether expression trees can apply > / < / >= / <= to TKey directly (built-in numeric
-    // types, or a type that defines the operators). Probed once per TKey. Expression.GreaterThan
+    // What expression trees can do with TKey, worked out once per TKey.
+    //
+    // Each of > / < / >= / <= is probed on its own: C# only requires > together with < and >=
+    // together with <=, so a type may define one pair and not the other. Expression.MakeBinary
     // finds a user-defined operator (decimal's op_GreaterThan, say) by reflection, so TKey keeps
     // its public methods under trimming; without that, Native AOT strips the operator metadata,
     // the probe fails and the predicate takes the CompareTo path the JIT never takes.
-    // The per-TKey static field is the point: each closed type caches its own probe result.
-    // ReSharper disable once StaticMemberInGenericType
+    //
+    // The per-TKey static fields are the point: each closed type caches its own results.
+    // ReSharper disable StaticMemberInGenericType
 #pragma warning disable S2743 // Static fields should not be used in generic types
     private static class OperatorSupport<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     {
-        public static readonly bool HasComparisonOperators = Probe();
+        /// <summary><see cref="IComparable{T}.CompareTo"/> for <c>TKey</c>, the fallback when an operator is missing.</summary>
+        public static readonly MethodInfo InterfaceCompareTo =
+            typeof(IComparable<TKey>).GetMethod(nameof(IComparable<TKey>.CompareTo))!;
+
+
+
+        private static readonly bool HasGreaterThan = Probe(ExpressionType.GreaterThan);
+
+
+
+        private static readonly bool HasGreaterThanOrEqual = Probe(ExpressionType.GreaterThanOrEqual);
+
+
+
+        private static readonly bool HasLessThan = Probe(ExpressionType.LessThan);
+
+
+
+        private static readonly bool HasLessThanOrEqual = Probe(ExpressionType.LessThanOrEqual);
 #pragma warning restore S2743
+        // ReSharper restore StaticMemberInGenericType
 
 
 
-        private static bool Probe()
+        // Only ever called with the four comparisons BuildRangePredicate uses.
+        public static bool Has(ExpressionType comparison) =>
+            comparison switch
+            {
+                ExpressionType.GreaterThan => HasGreaterThan,
+                ExpressionType.GreaterThanOrEqual => HasGreaterThanOrEqual,
+                ExpressionType.LessThan => HasLessThan,
+                _ => HasLessThanOrEqual,
+            };
+
+
+
+        private static bool Probe(ExpressionType comparison)
         {
             var operand = Expression.Default(typeof(TKey));
             try
             {
-                _ = Expression.GreaterThan(operand, operand);
+                _ = Expression.MakeBinary(comparison, operand, operand);
                 return true;
             }
             catch (InvalidOperationException)
