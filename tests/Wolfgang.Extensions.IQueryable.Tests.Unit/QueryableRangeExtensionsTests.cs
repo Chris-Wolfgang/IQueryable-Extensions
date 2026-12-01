@@ -41,7 +41,7 @@ public class QueryableRangeExtensionsTests
         // IComparable<string> interface behind a Convert fails translation.
         var predicate = PredicateOf(new RecordingQueryable<Product>().WhereBetween(p => p.Name, "d", "r"));
 
-        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var lower = (BinaryExpression)RangeOf(predicate).Left;
         var call = (MethodCallExpression)lower.Left;
 
         Assert.Equal(nameof(string.CompareTo), call.Method.Name);
@@ -55,7 +55,7 @@ public class QueryableRangeExtensionsTests
     {
         var predicate = PredicateOf(new RecordingQueryable<Level>().WhereBetween(l => l, new Level(1), new Level(4)));
 
-        var call = (MethodCallExpression)((BinaryExpression)((BinaryExpression)predicate.Body).Left).Left;
+        var call = (MethodCallExpression)((BinaryExpression)RangeOf(predicate).Left).Left;
 
         Assert.Equal(typeof(IComparable<Level>), call.Method.DeclaringType);
     }
@@ -67,8 +67,8 @@ public class QueryableRangeExtensionsTests
     {
         var predicate = PredicateOf(new RecordingQueryable<Level>().WhereInRange(l => l, new Level(1), new Level(4)));
 
-        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
-        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+        var lower = (BinaryExpression)RangeOf(predicate).Left;
+        var upper = (BinaryExpression)RangeOf(predicate).Right;
 
         Assert.Equal(ExpressionType.GreaterThanOrEqual, lower.NodeType);
         Assert.Equal(typeof(IComparable<Level>), ((MethodCallExpression)lower.Left).Method.DeclaringType);
@@ -83,8 +83,8 @@ public class QueryableRangeExtensionsTests
     {
         var predicate = PredicateOf(new RecordingQueryable<Grade>().WhereBetween(g => g, new Grade(1), new Grade(4)));
 
-        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
-        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+        var lower = (BinaryExpression)RangeOf(predicate).Left;
+        var upper = (BinaryExpression)RangeOf(predicate).Right;
 
         Assert.Equal("op_GreaterThan", lower.Method?.Name);
         Assert.Equal("op_LessThan", upper.Method?.Name);
@@ -98,13 +98,52 @@ public class QueryableRangeExtensionsTests
         // Grade has no >= or <=; building them directly would throw InvalidOperationException.
         var predicate = PredicateOf(new RecordingQueryable<Grade>().WhereInRange(g => g, new Grade(1), new Grade(4)));
 
-        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
-        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+        var lower = (BinaryExpression)RangeOf(predicate).Left;
+        var upper = (BinaryExpression)RangeOf(predicate).Right;
 
         Assert.Equal(ExpressionType.GreaterThanOrEqual, lower.NodeType);
         Assert.Equal(typeof(IComparable<Grade>), ((MethodCallExpression)lower.Left).Method.DeclaringType);
         Assert.Equal(ExpressionType.LessThanOrEqual, upper.NodeType);
         Assert.Equal(typeof(IComparable<Grade>), ((MethodCallExpression)upper.Left).Method.DeclaringType);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_key_is_a_reference_type_checks_for_null_before_comparing()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereBetween(p => p.Name, "d", "r"));
+
+        var body = (BinaryExpression)predicate.Body;
+        var nullCheck = (BinaryExpression)body.Left;
+
+        Assert.Equal(ExpressionType.AndAlso, body.NodeType);
+        Assert.Equal(ExpressionType.NotEqual, nullCheck.NodeType);
+        Assert.Null(((ConstantExpression)nullCheck.Right).Value);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_is_a_reference_type_checks_for_null_by_reference()
+    {
+        // No Method: a reference comparison, so a key type's own != operator is never called.
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereInRange(p => p.Name, "d", "r"));
+
+        var nullCheck = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+
+        Assert.Equal(ExpressionType.NotEqual, nullCheck.NodeType);
+        Assert.Null(nullCheck.Method);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_key_is_a_value_type_adds_no_null_check()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereBetween(p => p.Price, 10m, 100m));
+
+        Assert.Equal(ExpressionType.GreaterThan, ((BinaryExpression)predicate.Body).Left.NodeType);
     }
 
 
@@ -372,6 +411,12 @@ public class QueryableRangeExtensionsTests
 
         Assert.Equal("upperBound", exception.ParamName);
     }
+
+
+
+    // A reference-type key's predicate is `key != null && (lower && upper)`; this is the range part.
+    private static BinaryExpression RangeOf(LambdaExpression predicate) =>
+        (BinaryExpression)((BinaryExpression)predicate.Body).Right;
 
 
 

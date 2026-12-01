@@ -96,6 +96,16 @@ public class QueryableRangeProperties
 
 
 
+    [FuzzProperty]
+    public Property WhereInRange_on_string_with_nulls_matches_CompareTo_and_drops_nulls() =>
+        Prop.ForAll<NonEmptyArray<string?>, NonNull<string>, NonNull<string>>((values, lower, upper) =>
+            values.Get
+                .AsQueryable()
+                .WhereInRange(s => s!, lower.Get, upper.Get)
+                .SequenceEqual(values.Get.Where(s => s is not null && IsInRange(s, lower.Get, upper.Get))));
+
+
+
     private static bool IsBetween<T>(T value, T lower, T upper) where T : IComparable<T> =>
         value.CompareTo(lower) > 0 && value.CompareTo(upper) < 0;
 

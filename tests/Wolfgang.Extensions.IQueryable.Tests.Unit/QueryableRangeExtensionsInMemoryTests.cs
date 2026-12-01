@@ -207,6 +207,59 @@ public class QueryableRangeExtensionsInMemoryTests
 
 
 
+    [Fact]
+    public void WhereBetween_when_a_string_key_is_null_drops_the_element()
+    {
+        var names = new[] { "apple", null, "mango", "zebra" }.AsQueryable();
+
+        var kept = names.WhereBetween(n => n!, "b", "y");
+
+        Assert.Equal(new[] { "mango" }, kept.ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_a_string_key_is_null_drops_the_element()
+    {
+        var names = new[] { "apple", null, "mango", "zebra" }.AsQueryable();
+
+        var kept = names.WhereInRange(n => n!, "apple", "mango");
+
+        Assert.Equal(new[] { "apple", "mango" }, kept.ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_a_key_compared_through_the_interface_is_null_drops_the_element()
+    {
+        var levels = new[] { new Level(1), null, new Level(2), new Level(5) }.AsQueryable();
+
+        var values = levels
+            .WhereInRange(l => l!, new Level(1), new Level(2))
+            .Select(l => l!.Value);
+
+        Assert.Equal(new[] { 1, 2 }, values.ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_a_key_compared_with_its_own_operators_is_null_drops_the_element()
+    {
+        // Grade's > and < read left.Value, so without the null check this would throw.
+        var grades = new[] { new Grade(1), null, new Grade(2), new Grade(5) }.AsQueryable();
+
+        var values = grades
+            .WhereBetween(g => g!, new Grade(1), new Grade(5))
+            .Select(g => g!.Value);
+
+        Assert.Equal(new[] { 2 }, values.ToArray());
+    }
+
+
+
     // The reference the filters must agree with: the same CompareTo calls the in-memory
     // IsBetween / IsInRange of Wolfgang.Extensions.IComparable make.
     private static bool IsBetween<T>(T value, T lower, T upper) where T : IComparable<T> =>
