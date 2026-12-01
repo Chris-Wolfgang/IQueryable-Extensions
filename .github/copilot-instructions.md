@@ -2,10 +2,11 @@
 
 ## Repository Summary
 
-This is a **repository template** for creating new .NET repositories. It provides a standardized structure with comprehensive GitHub integration, CI/CD workflows, and development tooling. The template supports multi-TFM .NET projects using C# and follows Microsoft's recommended project organization patterns.
+**Wolfgang.Extensions.IQueryable** is a small .NET library with two extension methods for `IQueryable<T>`, `WhereBetween` and `WhereInRange`, in `src/Wolfgang.Extensions.IQueryable/QueryableRangeExtensions.cs`. They build range predicates as expression trees so LINQ providers such as EF Core evaluate them in SQL. The repository was generated from `Chris-Wolfgang/repo-template`; the workflows, scripts and analyzer configuration described below come from that template.
 
-**Repository Type**: Template (not a working project — it contains no csproj)
-**Target Platforms**: .NET Framework 4.6.2–4.8.1, .NET Core 3.1, .NET 5.0–10.0
+**Repository Type**: Library, published to NuGet as `Wolfgang.Extensions.IQueryable`
+**Target Frameworks (src)**: `net462;netstandard2.0;net8.0;net10.0` (trim- and Native-AOT-compatible on net8.0+)
+**Test projects**: `tests/Wolfgang.Extensions.IQueryable.Tests.Unit` (xUnit 2, every TFM), `.Tests.Aot` (xUnit v3, Native AOT), `.Tests.Fuzz` (FsCheck properties)
 **Primary Language**: C#; the `scripts/` tooling is PowerShell 7 (`pwsh`). The one shell script is the git hook `.githooks/pre-commit` (bash, as git hooks must be), and CI `run:` steps use bash on the Linux/macOS stages.
 
 ## Build and Validation Instructions
@@ -70,7 +71,6 @@ root/
 - **`BannedSymbols.txt`**: Async-first enforcement (blocking waits, sync I/O, `Parallel.*`, obsolete APIs).
 - **`coverlet.runsettings`**: coverage collection, test assemblies instrumented too.
 - **`.gitleaks.toml`**: gitleaks allowlist (extends the default rules).
-- **`REPO-INSTRUCTIONS.md`** / **`TEMPLATE-PLACEHOLDERS.md`**: template setup instructions and placeholder reference.
 - **`CONTRIBUTING.md`**, **`SECURITY.md`**, **`CODE_OF_CONDUCT.md`**: contribution guidelines, reporting channel + response timelines, Contributor Covenant.
 
 ### GitHub Integration
@@ -120,9 +120,8 @@ Branch protection rules are configured by running the local PowerShell script `s
 ## Key Files and Locations
 
 ### Root Directory Files
-- `README.md` - Template description (replaced by `README-TEMPLATE.md` during setup)
-- `LICENSE` - Chosen at setup (MIT, Apache-2.0, MPL-2.0, or custom/TBD)
-- `REPO-INSTRUCTIONS.md` - Template setup instructions (delete after setup)
+- `README.md` - Package description, quick start and supported frameworks
+- `LICENSE` - MIT
 - `.editorconfig`, `Directory.Build.props`, `BannedSymbols.txt`, `coverlet.runsettings` - see above
 - `.config/dotnet-tools.json` - pinned CI tools (CycloneDX, nuget-license, ReSharper InspectCode, ReportGenerator, DevSkim, docfx, sourcelink, Stryker); workflows run `dotnet tool restore`, Dependabot bumps it, and it is a protected file
 - `.gitignore` - .NET-specific gitignore; `.gitattributes` - LF for every text file
@@ -188,8 +187,8 @@ When a new repo is created from this template:
 ### Trust These Instructions
 This information has been validated against the template structure and GitHub workflows (last checked 2026-10-21). **Only search for additional information if these instructions are incomplete or found to be incorrect.**
 
-### When Working with This Template
-1. **Creating New Projects**: Follow the structure outlined in `REPO-INSTRUCTIONS.md`
+### When Working in This Repository
+1. **Creating New Projects**: source projects go under `src/`, tests under `tests/`; add each to `IQueryable-Extensions.slnx`
 2. **Adding Dependencies**: Use `dotnet add package` commands
 3. **Code Style**: Follow `.editorconfig` rules (file-scoped namespaces, `var` where the type is apparent, Allman braces)
 4. **Testing**: put test projects under `tests/`; keep the `.Tests.Unit` / `.Tests.Integration` suffixes
