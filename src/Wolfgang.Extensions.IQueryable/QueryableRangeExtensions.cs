@@ -125,7 +125,7 @@ public static class QueryableRangeExtensions
 
         return source.Where
         (
-            BuildRangePredicate(keySelector, lowerBound, upperBound, inclusive: false)
+            BuildNonNullableRangePredicate(keySelector, lowerBound, upperBound, inclusive: false)
         );
     }
 
@@ -247,7 +247,7 @@ public static class QueryableRangeExtensions
 
         return source.Where
         (
-            BuildRangePredicate(keySelector, lowerBound, upperBound, inclusive: true)
+            BuildNonNullableRangePredicate(keySelector, lowerBound, upperBound, inclusive: true)
         );
     }
 
@@ -313,7 +313,7 @@ public static class QueryableRangeExtensions
     /// over the selector's own parameter, so the result is a plain predicate a provider can
     /// translate.
     /// </summary>
-    private static Expression<Func<TSource, bool>> BuildRangePredicate<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    private static Expression<Func<TSource, bool>> BuildNonNullableRangePredicate<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         Expression<Func<TSource, TKey>> keySelector,
         TKey lowerBound,
@@ -379,7 +379,7 @@ public static class QueryableRangeExtensions
 
 
     /// <summary>
-    /// The nullable-key form of <c>BuildRangePredicate</c>: the selector returns <c>TKey?</c> and
+    /// The nullable-key form of <c>BuildNonNullableRangePredicate</c>: the selector returns <c>TKey?</c> and
     /// the bounds are plain <c>TKey</c>.
     /// </summary>
     private static Expression<Func<TSource, bool>> BuildNullableRangePredicate<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
@@ -470,7 +470,8 @@ public static class QueryableRangeExtensions
 
 
 
-        // Only ever called with the four comparisons BuildRangePredicate uses.
+        // Only ever called with the four comparisons BuildNonNullableRangePredicate and
+        // BuildNullableRangePredicate use.
         public static bool Has(ExpressionType comparison) =>
             comparison switch
             {
