@@ -325,8 +325,8 @@ public static class QueryableRangeExtensions
         var lower = Capture(lowerBound);
         var upper = Capture(upperBound);
 
-        var aboveLower = Compare<TKey>(key, lower, inclusive ? ExpressionType.GreaterThanOrEqual : ExpressionType.GreaterThan);
-        var belowUpper = Compare<TKey>(key, upper, inclusive ? ExpressionType.LessThanOrEqual : ExpressionType.LessThan);
+        var aboveLower = CompareNonNullable<TKey>(key, lower, inclusive ? ExpressionType.GreaterThanOrEqual : ExpressionType.GreaterThan);
+        var belowUpper = CompareNonNullable<TKey>(key, upper, inclusive ? ExpressionType.LessThanOrEqual : ExpressionType.LessThan);
 
         return Expression.Lambda<Func<TSource, bool>>
         (
@@ -347,7 +347,7 @@ public static class QueryableRangeExtensions
 
 
 
-    private static Expression Compare<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>(Expression key, Expression bound, ExpressionType comparison)
+    private static Expression CompareNonNullable<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>(Expression key, Expression bound, ExpressionType comparison)
         where TKey : IComparable<TKey>
     {
         if (OperatorSupport<TKey>.Has(comparison))
@@ -427,7 +427,7 @@ public static class QueryableRangeExtensions
         return Expression.AndAlso
         (
             Expression.NotEqual(key, Expression.Constant(null, typeof(TKey?))),
-            Compare<TKey>(Expression.Convert(key, typeof(TKey)), bound, comparison)
+            CompareNonNullable<TKey>(Expression.Convert(key, typeof(TKey)), bound, comparison)
         );
     }
 
