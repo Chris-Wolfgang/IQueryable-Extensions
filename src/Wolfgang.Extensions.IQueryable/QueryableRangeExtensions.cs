@@ -43,6 +43,14 @@ namespace Wolfgang.Extensions.IQueryable;
 /// accented text.
 /// </para>
 /// <para>
+/// A bound is never <see langword="null"/>: a null bound throws
+/// <see cref="ArgumentNullException"/>, because a database would compare against <c>NULL</c> and
+/// match nothing while an in-memory query would not. A <see langword="null"/> key of a reference
+/// type (a null <see cref="string"/>, say) matches nothing in a database, but an in-memory query
+/// throws <see cref="NullReferenceException"/> when it calls <c>CompareTo</c> on it; filter the
+/// nulls out first if the data can hold them.
+/// </para>
+/// <para>
 /// <c>TKey</c> must implement <see cref="IComparable{T}"/> of itself. A nullable value-type key
 /// (<c>decimal?</c>, <c>DateTime?</c>, ...) is taken by a second overload of each method, whose
 /// bounds are not nullable; an element whose key is <see langword="null"/> is never kept, in
@@ -70,7 +78,8 @@ public static class QueryableRangeExtensions
     /// <param name="upperBound">The exclusive upper bound.</param>
     /// <returns>A query that keeps the elements with <c>lowerBound &lt; key &lt; upperBound</c>.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source"/> or <paramref name="keySelector"/> is <see langword="null"/>.
+    /// <paramref name="source"/>, <paramref name="keySelector"/>, <paramref name="lowerBound"/> or
+    /// <paramref name="upperBound"/> is <see langword="null"/>.
     /// </exception>
     /// <example>
     /// <code>
@@ -102,6 +111,16 @@ public static class QueryableRangeExtensions
         if (keySelector is null)
         {
             throw new ArgumentNullException(nameof(keySelector));
+        }
+
+        if (lowerBound is null)
+        {
+            throw new ArgumentNullException(nameof(lowerBound));
+        }
+
+        if (upperBound is null)
+        {
+            throw new ArgumentNullException(nameof(upperBound));
         }
 
         return source.Where
@@ -180,7 +199,8 @@ public static class QueryableRangeExtensions
     /// <param name="upperBound">The inclusive upper bound.</param>
     /// <returns>A query that keeps the elements with <c>lowerBound &lt;= key &lt;= upperBound</c>.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source"/> or <paramref name="keySelector"/> is <see langword="null"/>.
+    /// <paramref name="source"/>, <paramref name="keySelector"/>, <paramref name="lowerBound"/> or
+    /// <paramref name="upperBound"/> is <see langword="null"/>.
     /// </exception>
     /// <example>
     /// <code>
@@ -213,6 +233,16 @@ public static class QueryableRangeExtensions
         if (keySelector is null)
         {
             throw new ArgumentNullException(nameof(keySelector));
+        }
+
+        if (lowerBound is null)
+        {
+            throw new ArgumentNullException(nameof(lowerBound));
+        }
+
+        if (upperBound is null)
+        {
+            throw new ArgumentNullException(nameof(upperBound));
         }
 
         return source.Where

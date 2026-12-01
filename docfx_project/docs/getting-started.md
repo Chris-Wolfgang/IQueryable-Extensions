@@ -89,6 +89,10 @@ The provider cannot translate the comparison for that key type. See [Which key t
 
 No element can satisfy both comparisons, so the query returns nothing. The bounds are not swapped.
 
+### Null bounds and null string keys
+
+A null bound throws `ArgumentNullException`. A null `string` key matches nothing in the database, but an in-memory query throws `NullReferenceException` when it compares it. Filter the nulls out first (`.Where(x => x.Name != null)`) if the data can hold them.
+
 ### String results differ between memory and the database
 
 In memory, strings are compared with `string.CompareTo`, which uses the current culture. In the database, the column's collation decides. Results can differ for mixed case or accented text.
