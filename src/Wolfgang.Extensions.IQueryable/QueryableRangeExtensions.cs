@@ -19,8 +19,8 @@ namespace Wolfgang.Extensions.IQueryable;
 /// filter uses it, which providers translate to <c>&gt;</c>, <c>&lt;</c>, <c>&gt;=</c> and
 /// <c>&lt;=</c>. Otherwise it uses <c>key.CompareTo(bound) &gt; 0</c> and the like. The choice
 /// is made per operator: a type that defines <c>&gt;</c> and <c>&lt;</c> but not <c>&gt;=</c>
-/// and <c>&lt;=</c> gets its operators in <c>WhereBetween</c> and <c>CompareTo</c> in
-/// <c>WhereInRange</c>. For <see cref="string"/> the call is
+/// and <c>&lt;=</c> gets its operators in <c>WhereInRangeExclusive</c> and <c>CompareTo</c> in
+/// <c>WhereInRangeInclusive</c>. For <see cref="string"/> the call is
 /// <see cref="string.CompareTo(string)"/>, which EF Core translates to a SQL comparison. Other
 /// types without operators compare through <see cref="IComparable{T}.CompareTo"/>, which works
 /// in memory but EF Core does not translate.
@@ -89,14 +89,14 @@ public static class QueryableRangeExtensions
     ///
     /// var prices = new[] { 5m, 10m, 50m, 100m, 150m }.AsQueryable();
     ///
-    /// var midRange = prices.WhereBetween(p =&gt; p, 10m, 100m);   // 50
+    /// var midRange = prices.WhereInRangeExclusive(p =&gt; p, 10m, 100m);   // 50
     ///
     /// // On an EF Core query the same call is evaluated by the database:
-    /// //   db.Products.WhereBetween(p =&gt; p.Price, 10m, 100m)
+    /// //   db.Products.WhereInRangeExclusive(p =&gt; p.Price, 10m, 100m)
     /// //   WHERE Price &gt; @lower AND Price &lt; @upper
     /// </code>
     /// </example>
-    public static IQueryable<TSource> WhereBetween<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    public static IQueryable<TSource> WhereInRangeExclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         this IQueryable<TSource> source,
         Expression<Func<TSource, TKey>> keySelector,
@@ -154,14 +154,14 @@ public static class QueryableRangeExtensions
     ///
     /// var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m }.AsQueryable();
     ///
-    /// var kept = discounts.WhereBetween(d =&gt; d, 10m, 100m);   // 50
+    /// var kept = discounts.WhereInRangeExclusive(d =&gt; d, 10m, 100m);   // 50
     ///
     /// // On an EF Core query the same call is evaluated by the database:
-    /// //   db.Orders.WhereBetween(o =&gt; o.Discount, 10m, 100m)
+    /// //   db.Orders.WhereInRangeExclusive(o =&gt; o.Discount, 10m, 100m)
     /// //   WHERE Discount &gt; @lower AND Discount &lt; @upper
     /// </code>
     /// </example>
-    public static IQueryable<TSource> WhereBetween<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    public static IQueryable<TSource> WhereInRangeExclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         this IQueryable<TSource> source,
         Expression<Func<TSource, TKey?>> keySelector,
@@ -211,14 +211,14 @@ public static class QueryableRangeExtensions
     ///
     /// var orderDates = new[] { new DateTime(2026, 3, 31), new DateTime(2026, 4, 1), new DateTime(2026, 6, 30) }.AsQueryable();
     ///
-    /// var q2 = orderDates.WhereInRange(d =&gt; d, new DateTime(2026, 4, 1), new DateTime(2026, 6, 30));   // Apr 1, Jun 30
+    /// var q2 = orderDates.WhereInRangeInclusive(d =&gt; d, new DateTime(2026, 4, 1), new DateTime(2026, 6, 30));   // Apr 1, Jun 30
     ///
     /// // On an EF Core query the same call is evaluated by the database:
-    /// //   db.Orders.WhereInRange(o =&gt; o.OrderDate, start, end)
+    /// //   db.Orders.WhereInRangeInclusive(o =&gt; o.OrderDate, start, end)
     /// //   WHERE OrderDate &gt;= @start AND OrderDate &lt;= @end
     /// </code>
     /// </example>
-    public static IQueryable<TSource> WhereInRange<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    public static IQueryable<TSource> WhereInRangeInclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         this IQueryable<TSource> source,
         Expression<Func<TSource, TKey>> keySelector,
@@ -276,14 +276,14 @@ public static class QueryableRangeExtensions
     ///
     /// var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m }.AsQueryable();
     ///
-    /// var kept = discounts.WhereInRange(d =&gt; d, 10m, 100m);   // 10, 50, 100
+    /// var kept = discounts.WhereInRangeInclusive(d =&gt; d, 10m, 100m);   // 10, 50, 100
     ///
     /// // On an EF Core query the same call is evaluated by the database:
-    /// //   db.Orders.WhereInRange(o =&gt; o.Discount, 10m, 100m)
+    /// //   db.Orders.WhereInRangeInclusive(o =&gt; o.Discount, 10m, 100m)
     /// //   WHERE Discount &gt;= @lower AND Discount &lt;= @upper
     /// </code>
     /// </example>
-    public static IQueryable<TSource> WhereInRange<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    public static IQueryable<TSource> WhereInRangeInclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         this IQueryable<TSource> source,
         Expression<Func<TSource, TKey?>> keySelector,

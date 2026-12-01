@@ -48,7 +48,7 @@ using Wolfgang.Extensions.IQueryable;
 // EF Core sends this to the database as
 //   WHERE "o"."Total" >= @lower AND "o"."Total" <= @upper
 var orders = await db.Orders
-    .WhereInRange(o => o.Total, 100m, 500m)
+    .WhereInRangeInclusive(o => o.Total, 100m, 500m)
     .ToListAsync();
 ```
 
@@ -58,8 +58,10 @@ var orders = await db.Orders
 
 | Method | Bounds | Translates to |
 |---|---|---|
-| `query.WhereBetween(x => x.Key, lowerBound, upperBound)` | Both exclusive | `WHERE Key > @lower AND Key < @upper` |
-| `query.WhereInRange(x => x.Key, lowerBound, upperBound)` | Both inclusive | `WHERE Key >= @lower AND Key <= @upper` |
+| `query.WhereInRangeExclusive(x => x.Key, lowerBound, upperBound)` | Both exclusive | `WHERE Key > @lower AND Key < @upper` |
+| `query.WhereInRangeInclusive(x => x.Key, lowerBound, upperBound)` | Both inclusive | `WHERE Key >= @lower AND Key <= @upper` |
+
+SQL's `BETWEEN` includes both ends, so it matches `WhereInRangeInclusive`, not `WhereInRangeExclusive`. The in-memory counterparts in Wolfgang.Extensions.IComparable are `IsInRange` (inclusive) and `IsBetween` (exclusive).
 
 They are the `IQueryable<T>` counterparts of `IsBetween` / `IsInRange` from
 [Wolfgang.Extensions.IComparable](https://github.com/Chris-Wolfgang/IComparable-Extensions). Calling
@@ -85,8 +87,8 @@ methods build the comparison as an expression tree instead:
 ```csharp
 var prices = new[] { 5m, 10m, 50m, 100m, 150m }.AsQueryable();
 
-prices.WhereBetween(p => p, 10m, 100m);   // 50
-prices.WhereInRange(p => p, 10m, 100m);   // 10, 50, 100
+prices.WhereInRangeExclusive(p => p, 10m, 100m);   // 50
+prices.WhereInRangeInclusive(p => p, 10m, 100m);   // 10, 50, 100
 ```
 
 ---
