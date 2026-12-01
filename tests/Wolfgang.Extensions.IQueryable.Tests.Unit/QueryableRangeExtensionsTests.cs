@@ -253,6 +253,21 @@ public class QueryableRangeExtensionsTests
 
 
     [Fact]
+    public void WhereInRangeExclusive_when_key_is_nullable_and_source_and_keySelector_are_both_null_reports_source()
+    {
+        // With only source null, Queryable.Where would throw for source anyway; with both
+        // null, the source guard is the only thing that names source instead of keySelector.
+        IQueryable<decimal?> source = null!;
+        Expression<Func<decimal?, decimal?>> keySelector = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => source.WhereInRangeExclusive(keySelector, 1m, 2m));
+
+        Assert.Equal("source", exception.ParamName);
+    }
+
+
+
+    [Fact]
     public void WhereInRangeExclusive_when_key_is_nullable_and_source_is_null_throws_ArgumentNullException()
     {
         IQueryable<decimal?> source = null!;
@@ -272,6 +287,21 @@ public class QueryableRangeExtensionsTests
         var exception = Assert.Throws<ArgumentNullException>(() => new RecordingQueryable<decimal?>().WhereInRangeExclusive(keySelector, 1m, 2m));
 
         Assert.Equal("keySelector", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereInRangeInclusive_when_key_is_nullable_and_source_and_keySelector_are_both_null_reports_source()
+    {
+        // With only source null, Queryable.Where would throw for source anyway; with both
+        // null, the source guard is the only thing that names source instead of keySelector.
+        IQueryable<decimal?> source = null!;
+        Expression<Func<decimal?, decimal?>> keySelector = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => source.WhereInRangeInclusive(keySelector, 1m, 2m));
+
+        Assert.Equal("source", exception.ParamName);
     }
 
 
