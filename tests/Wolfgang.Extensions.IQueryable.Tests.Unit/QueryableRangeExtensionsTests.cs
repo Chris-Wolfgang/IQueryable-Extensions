@@ -335,6 +335,46 @@ public class QueryableRangeExtensionsTests
 
 
 
+    [Fact]
+    public void WhereBetween_when_lowerBound_is_null_throws_ArgumentNullException()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() => new RecordingQueryable<Product>().WhereBetween(p => p.Name, null!, "r"));
+
+        Assert.Equal("lowerBound", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_upperBound_is_null_throws_ArgumentNullException()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() => new RecordingQueryable<Product>().WhereBetween(p => p.Name, "d", null!));
+
+        Assert.Equal("upperBound", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_lowerBound_is_null_throws_ArgumentNullException()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() => new RecordingQueryable<Product>().WhereInRange(p => p.Name, null!, "r"));
+
+        Assert.Equal("lowerBound", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_upperBound_is_null_throws_ArgumentNullException()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() => new RecordingQueryable<Product>().WhereInRange(p => p.Name, "d", null!));
+
+        Assert.Equal("upperBound", exception.ParamName);
+    }
+
+
+
     private static LambdaExpression PredicateOf<TSource>(IQueryable<TSource> query)
     {
         var where = (MethodCallExpression)query.Expression;
