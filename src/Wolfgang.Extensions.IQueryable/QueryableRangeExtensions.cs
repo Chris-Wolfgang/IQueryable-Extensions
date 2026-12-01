@@ -43,10 +43,11 @@ namespace Wolfgang.Extensions.IQueryable;
 /// accented text.
 /// </para>
 /// <para>
-/// <c>TKey</c> must implement <see cref="IComparable{T}"/> of itself. Nullable value types
-/// (<c>decimal?</c>, <c>DateTime?</c>) and enums do not, so they cannot be keys: select the
-/// value (<c>x =&gt; x.Price!.Value</c>, after filtering out the nulls) or cast the enum to its
-/// underlying number.
+/// <c>TKey</c> must implement <see cref="IComparable{T}"/> of itself. A nullable value-type key
+/// (<c>decimal?</c>, <c>DateTime?</c>, ...) is taken by a second overload of each method, whose
+/// bounds are not nullable; an element whose key is <see langword="null"/> is never kept, in
+/// memory or in the database. Enums implement only the non-generic <see cref="IComparable"/>,
+/// so they cannot be keys: cast the enum to its underlying number.
 /// </para>
 /// </remarks>
 public static class QueryableRangeExtensions
@@ -112,6 +113,61 @@ public static class QueryableRangeExtensions
 
 
     /// <summary>
+    /// Filters <paramref name="source"/> to the elements whose nullable key has a value strictly between
+    /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>. An element whose key
+    /// is <see langword="null"/> is not kept.
+    /// </summary>
+    /// <typeparam name="TSource">The element type.</typeparam>
+    /// <typeparam name="TKey">The value type of the nullable key being compared.</typeparam>
+    /// <param name="source">The query to filter.</param>
+    /// <param name="keySelector">Selects the nullable key to compare, for example <c>p =&gt; p.Discount</c>.</param>
+    /// <param name="lowerBound">The exclusive lower bound.</param>
+    /// <param name="upperBound">The exclusive upper bound.</param>
+    /// <returns>A query that keeps the elements with <c>lowerBound &lt; key &lt; upperBound</c>.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="source"/> or <paramref name="keySelector"/> is <see langword="null"/>.
+    /// </exception>
+    /// <example>
+    /// <code>
+    /// using System.Linq;
+    /// using Wolfgang.Extensions.IQueryable;
+    ///
+    /// var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m }.AsQueryable();
+    ///
+    /// var kept = discounts.WhereBetween(d =&gt; d, 10m, 100m);   // 50
+    ///
+    /// // On an EF Core query the same call is evaluated by the database:
+    /// //   db.Orders.WhereBetween(o =&gt; o.Discount, 10m, 100m)
+    /// //   WHERE Discount &gt; @lower AND Discount &lt; @upper
+    /// </code>
+    /// </example>
+    public static IQueryable<TSource> WhereBetween<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    (
+        this IQueryable<TSource> source,
+        Expression<Func<TSource, TKey?>> keySelector,
+        TKey lowerBound,
+        TKey upperBound
+    ) where TKey : struct, IComparable<TKey>
+    {
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+
+        if (keySelector is null)
+        {
+            throw new ArgumentNullException(nameof(keySelector));
+        }
+
+        return source.Where
+        (
+            BuildNullableRangePredicate(keySelector, lowerBound, upperBound, inclusive: false)
+        );
+    }
+
+
+
+    /// <summary>
     /// Filters <paramref name="source"/> to the elements whose key is within
     /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>, both inclusive: the
     /// server-side equivalent of <c>IsInRange</c>.
@@ -162,6 +218,61 @@ public static class QueryableRangeExtensions
         return source.Where
         (
             BuildRangePredicate(keySelector, lowerBound, upperBound, inclusive: true)
+        );
+    }
+
+
+
+    /// <summary>
+    /// Filters <paramref name="source"/> to the elements whose nullable key has a value within
+    /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>, both inclusive. An element whose key
+    /// is <see langword="null"/> is not kept.
+    /// </summary>
+    /// <typeparam name="TSource">The element type.</typeparam>
+    /// <typeparam name="TKey">The value type of the nullable key being compared.</typeparam>
+    /// <param name="source">The query to filter.</param>
+    /// <param name="keySelector">Selects the nullable key to compare, for example <c>p =&gt; p.Discount</c>.</param>
+    /// <param name="lowerBound">The inclusive lower bound.</param>
+    /// <param name="upperBound">The inclusive upper bound.</param>
+    /// <returns>A query that keeps the elements with <c>lowerBound &lt;= key &lt;= upperBound</c>.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="source"/> or <paramref name="keySelector"/> is <see langword="null"/>.
+    /// </exception>
+    /// <example>
+    /// <code>
+    /// using System.Linq;
+    /// using Wolfgang.Extensions.IQueryable;
+    ///
+    /// var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m }.AsQueryable();
+    ///
+    /// var kept = discounts.WhereInRange(d =&gt; d, 10m, 100m);   // 10, 50, 100
+    ///
+    /// // On an EF Core query the same call is evaluated by the database:
+    /// //   db.Orders.WhereInRange(o =&gt; o.Discount, 10m, 100m)
+    /// //   WHERE Discount &gt;= @lower AND Discount &lt;= @upper
+    /// </code>
+    /// </example>
+    public static IQueryable<TSource> WhereInRange<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    (
+        this IQueryable<TSource> source,
+        Expression<Func<TSource, TKey?>> keySelector,
+        TKey lowerBound,
+        TKey upperBound
+    ) where TKey : struct, IComparable<TKey>
+    {
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+
+        if (keySelector is null)
+        {
+            throw new ArgumentNullException(nameof(keySelector));
+        }
+
+        return source.Where
+        (
+            BuildNullableRangePredicate(keySelector, lowerBound, upperBound, inclusive: true)
         );
     }
 
@@ -232,6 +343,61 @@ public static class QueryableRangeExtensions
             comparison,
             compareToCall,
             Expression.Constant(0)
+        );
+    }
+
+
+
+    /// <summary>
+    /// The nullable-key form of <c>BuildRangePredicate</c>: the selector returns <c>TKey?</c> and
+    /// the bounds are plain <c>TKey</c>.
+    /// </summary>
+    private static Expression<Func<TSource, bool>> BuildNullableRangePredicate<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    (
+        Expression<Func<TSource, TKey?>> keySelector,
+        TKey lowerBound,
+        TKey upperBound,
+        bool inclusive
+    ) where TKey : struct, IComparable<TKey>
+    {
+        var key = keySelector.Body;
+        var lower = Capture(lowerBound);
+        var upper = Capture(upperBound);
+
+        var aboveLower = CompareNullable<TKey>(key, lower, inclusive ? ExpressionType.GreaterThanOrEqual : ExpressionType.GreaterThan);
+        var belowUpper = CompareNullable<TKey>(key, upper, inclusive ? ExpressionType.LessThanOrEqual : ExpressionType.LessThan);
+
+        return Expression.Lambda<Func<TSource, bool>>
+        (
+            Expression.AndAlso(aboveLower, belowUpper),
+            keySelector.Parameters
+        );
+    }
+
+
+
+    // key is TKey?, bound is TKey.
+    private static Expression CompareNullable<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>(Expression key, Expression bound, ExpressionType comparison)
+        where TKey : struct, IComparable<TKey>
+    {
+        if (OperatorSupport<TKey>.Has(comparison))
+        {
+            // key > (TKey?)bound: the lifted comparison the C# compiler emits for
+            // `x.Price > lower` on a nullable column. It is false when the key is null, and
+            // providers translate it like the non-nullable form.
+            return Expression.MakeBinary
+            (
+                comparison,
+                key,
+                Expression.Convert(bound, typeof(TKey?))
+            );
+        }
+
+        // key != null && ((TKey)key).CompareTo(bound) <op> 0
+        return Expression.AndAlso
+        (
+            Expression.NotEqual(key, Expression.Constant(null, typeof(TKey?))),
+            Compare<TKey>(Expression.Convert(key, typeof(TKey)), bound, comparison)
         );
     }
 

@@ -8,8 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Wolfgang.Extensions.IQueryable.Tests.Unit;
 
 /// <summary>
-/// Runs <see cref="QueryableRangeExtensions.WhereBetween{TSource, TKey}"/> and
-/// <see cref="QueryableRangeExtensions.WhereInRange{TSource, TKey}"/> through a real
+/// Runs <c>WhereBetween</c> and
+/// <c>WhereInRange</c> through a real
 /// EF Core provider (SQLite, in memory). EF Core throws when a <c>Where</c> predicate
 /// cannot be translated, so a query that returns rows was evaluated in SQL, and
 /// <c>ToQueryString</c> shows the comparison and the parameterized bounds.
@@ -151,6 +151,40 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
+    public async Task WhereInRange_when_key_is_nullable_is_evaluated_by_the_database_and_skips_nulls()
+    {
+        await using var context = await CreateSeededContextAsync();
+
+        var names = await context.Products
+            .WhereInRange(p => p.Rating, 2, 4)
+            .OrderBy(p => p.Id)
+            .Select(p => p.Name)
+            .ToArrayAsync();
+
+        Assert.Equal(new[] { "lamp", "ruler" }, names);
+    }
+
+
+
+    [Fact]
+    public async Task WhereBetween_when_key_is_nullable_translates_to_parameterized_comparisons()
+    {
+        await using var context = await CreateSeededContextAsync();
+
+        var sql = context.Products
+            .WhereBetween(p => p.Rating, 1, 5)
+            .ToQueryString();
+
+        Assert.Matches
+        (
+            @"WHERE ""p""\.""Rating"" > @\w+ AND ""p""\.""Rating"" < @\w+",
+            sql
+        );
+    }
+
+
+
+    [Fact]
     public async Task WhereInRange_when_key_compares_through_the_interface_is_not_translated()
     {
         // bool implements IComparable<bool> but has no comparison operators, so the predicate
@@ -184,10 +218,10 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
         context.Products.AddRange
         (
-            new Product { Id = 1, Name = "chair", Quantity = 150, Added = new DateTime(2026, 3, 31), Discontinued = true },
-            new Product { Id = 2, Name = "lamp", Quantity = 100, Added = new DateTime(2026, 4, 1) },
+            new Product { Id = 1, Name = "chair", Quantity = 150, Added = new DateTime(2026, 3, 31), Discontinued = true, Rating = 5 },
+            new Product { Id = 2, Name = "lamp", Quantity = 100, Added = new DateTime(2026, 4, 1), Rating = 2 },
             new Product { Id = 3, Name = "pencil", Quantity = 5, Added = new DateTime(2026, 5, 15) },
-            new Product { Id = 4, Name = "ruler", Quantity = 10, Added = new DateTime(2026, 6, 30) },
+            new Product { Id = 4, Name = "ruler", Quantity = 10, Added = new DateTime(2026, 6, 30), Rating = 4 },
             new Product { Id = 5, Name = "stapler", Quantity = 50, Added = new DateTime(2026, 7, 1) }
         );
 
@@ -245,6 +279,10 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
         public bool Discontinued { get; set; }
+
+
+
+        public int? Rating { get; set; }
     }
 }
 #endif

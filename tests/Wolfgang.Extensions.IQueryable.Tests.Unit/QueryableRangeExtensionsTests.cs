@@ -152,6 +152,116 @@ public class QueryableRangeExtensionsTests
 
 
     [Fact]
+    public void WhereBetween_when_key_is_nullable_with_operators_builds_lifted_comparisons()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<decimal?>().WhereBetween(d => d, 10m, 100m));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+
+        Assert.Equal(ExpressionType.GreaterThan, lower.NodeType);
+        Assert.True(lower.IsLifted);
+        Assert.Equal(ExpressionType.LessThan, upper.NodeType);
+        Assert.True(upper.IsLifted);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_is_nullable_with_operators_builds_lifted_inclusive_comparisons()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<decimal?>().WhereInRange(d => d, 10m, 100m));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+
+        Assert.Equal(ExpressionType.GreaterThanOrEqual, lower.NodeType);
+        Assert.True(lower.IsLifted);
+        Assert.Equal(ExpressionType.LessThanOrEqual, upper.NodeType);
+        Assert.True(upper.IsLifted);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_key_is_nullable_captures_the_bounds_as_closure_members_not_constants()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<decimal?>().WhereBetween(d => d, 10m, 100m));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+
+        // (decimal?)closure.value: the conversion wraps the member access, not a constant.
+        Assert.Equal(ExpressionType.MemberAccess, ((UnaryExpression)lower.Right).Operand.NodeType);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_is_nullable_without_operators_checks_for_null_then_calls_CompareTo()
+    {
+        // bool implements IComparable<bool> but defines no comparison operators.
+        var predicate = PredicateOf(new RecordingQueryable<bool?>().WhereInRange(b => b, false, true));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var comparison = (BinaryExpression)lower.Right;
+
+        Assert.Equal(ExpressionType.AndAlso, lower.NodeType);
+        Assert.Equal(ExpressionType.NotEqual, lower.Left.NodeType);
+        Assert.Equal(ExpressionType.GreaterThanOrEqual, comparison.NodeType);
+        Assert.Equal(typeof(IComparable<bool>), ((MethodCallExpression)comparison.Left).Method.DeclaringType);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_key_is_nullable_and_source_is_null_throws_ArgumentNullException()
+    {
+        IQueryable<decimal?> source = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => source.WhereBetween(d => d, 1m, 2m));
+
+        Assert.Equal("source", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_key_is_nullable_and_keySelector_is_null_throws_ArgumentNullException()
+    {
+        Expression<Func<decimal?, decimal?>> keySelector = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => new RecordingQueryable<decimal?>().WhereBetween(keySelector, 1m, 2m));
+
+        Assert.Equal("keySelector", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_is_nullable_and_source_is_null_throws_ArgumentNullException()
+    {
+        IQueryable<decimal?> source = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => source.WhereInRange(d => d, 1m, 2m));
+
+        Assert.Equal("source", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_is_nullable_and_keySelector_is_null_throws_ArgumentNullException()
+    {
+        Expression<Func<decimal?, decimal?>> keySelector = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => new RecordingQueryable<decimal?>().WhereInRange(keySelector, 1m, 2m));
+
+        Assert.Equal("keySelector", exception.ParamName);
+    }
+
+
+
+    [Fact]
     public void WhereBetween_when_source_is_null_throws_ArgumentNullException()
     {
         IQueryable<Product> source = null!;

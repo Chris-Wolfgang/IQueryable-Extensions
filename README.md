@@ -75,7 +75,8 @@ methods build the comparison as an expression tree instead:
 
 - The bounds are captured like local variables, so providers send them as query parameters, not SQL literals.
 - Whether a comparison reaches the database is the provider's decision. For example, EF Core's SQLite provider does not translate comparisons on `DateTimeOffset` or `TimeSpan`.
-- Nullable value types (`decimal?`, `DateTime?`) and enums do not implement `IComparable<T>` of themselves, so they do not compile as keys. Select the value (`x => x.Price!.Value` after filtering out nulls) or cast the enum to its number.
+- Nullable value-type keys (`decimal?`, `DateTime?`, `int?`, ...) work through a second overload of each method. The bounds stay non-nullable, and an element whose key is null is never kept.
+- Enums implement only the non-generic `IComparable`, so they do not compile as keys. Cast the enum to its number.
 - If the lower bound is above the upper bound, the query returns nothing.
 - In memory, `string` keys compare with the current culture; in the database, the column's collation decides.
 

@@ -55,6 +55,16 @@ public class QueryableRangeProperties
 
 
     [FuzzProperty]
+    public Property WhereInRange_on_nullable_int_matches_CompareTo_and_drops_nulls() =>
+        Prop.ForAll<NonEmptyArray<int?>, int, int>((values, lower, upper) =>
+            values.Get
+                .AsQueryable()
+                .WhereInRange(x => x, lower, upper)
+                .SequenceEqual(values.Get.Where(x => x.HasValue && IsInRange(x.Value, lower, upper))));
+
+
+
+    [FuzzProperty]
     public Property WhereBetween_on_string_matches_CompareTo() =>
         Prop.ForAll<NonEmptyArray<NonNull<string>>, NonNull<string>, NonNull<string>>((values, lower, upper) =>
         {
