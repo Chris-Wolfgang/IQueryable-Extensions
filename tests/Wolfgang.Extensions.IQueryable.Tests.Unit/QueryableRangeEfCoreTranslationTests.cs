@@ -8,8 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Wolfgang.Extensions.IQueryable.Tests.Unit;
 
 /// <summary>
-/// Runs <c>WhereBetween</c> and
-/// <c>WhereInRange</c> through a real
+/// Runs <c>WhereInRangeExclusive</c> and
+/// <c>WhereInRangeInclusive</c> through a real
 /// EF Core provider (SQLite, in memory). EF Core throws when a <c>Where</c> predicate
 /// cannot be translated, so a query that returns rows was evaluated in SQL, and
 /// <c>ToQueryString</c> shows the comparison and the parameterized bounds.
@@ -17,12 +17,12 @@ namespace Wolfgang.Extensions.IQueryable.Tests.Unit;
 public sealed class QueryableRangeEfCoreTranslationTests
 {
     [Fact]
-    public async Task WhereBetween_when_key_is_int_is_evaluated_by_the_database()
+    public async Task WhereInRangeExclusive_when_key_is_int_is_evaluated_by_the_database()
     {
         await using var context = await CreateSeededContextAsync();
 
         var names = await context.Products
-            .WhereBetween(p => p.Quantity, 10, 100)
+            .WhereInRangeExclusive(p => p.Quantity, 10, 100)
             .OrderBy(p => p.Id)
             .Select(p => p.Name)
             .ToArrayAsync();
@@ -33,12 +33,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereInRange_when_key_is_int_is_evaluated_by_the_database()
+    public async Task WhereInRangeInclusive_when_key_is_int_is_evaluated_by_the_database()
     {
         await using var context = await CreateSeededContextAsync();
 
         var names = await context.Products
-            .WhereInRange(p => p.Quantity, 10, 100)
+            .WhereInRangeInclusive(p => p.Quantity, 10, 100)
             .OrderBy(p => p.Id)
             .Select(p => p.Name)
             .ToArrayAsync();
@@ -49,12 +49,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereInRange_when_key_is_DateTime_is_evaluated_by_the_database()
+    public async Task WhereInRangeInclusive_when_key_is_DateTime_is_evaluated_by_the_database()
     {
         await using var context = await CreateSeededContextAsync();
 
         var names = await context.Products
-            .WhereInRange(p => p.Added, new DateTime(2026, 4, 1), new DateTime(2026, 6, 30))
+            .WhereInRangeInclusive(p => p.Added, new DateTime(2026, 4, 1), new DateTime(2026, 6, 30))
             .OrderBy(p => p.Id)
             .Select(p => p.Name)
             .ToArrayAsync();
@@ -65,12 +65,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereBetween_when_key_is_string_is_evaluated_by_the_database()
+    public async Task WhereInRangeExclusive_when_key_is_string_is_evaluated_by_the_database()
     {
         await using var context = await CreateSeededContextAsync();
 
         var names = await context.Products
-            .WhereBetween(p => p.Name, "d", "r")
+            .WhereInRangeExclusive(p => p.Name, "d", "r")
             .OrderBy(p => p.Id)
             .Select(p => p.Name)
             .ToArrayAsync();
@@ -81,12 +81,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereInRange_when_key_is_string_is_evaluated_by_the_database()
+    public async Task WhereInRangeInclusive_when_key_is_string_is_evaluated_by_the_database()
     {
         await using var context = await CreateSeededContextAsync();
 
         var names = await context.Products
-            .WhereInRange(p => p.Name, "lamp", "ruler")
+            .WhereInRangeInclusive(p => p.Name, "lamp", "ruler")
             .OrderBy(p => p.Id)
             .Select(p => p.Name)
             .ToArrayAsync();
@@ -97,12 +97,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereBetween_when_key_has_operators_translates_to_parameterized_comparisons()
+    public async Task WhereInRangeExclusive_when_key_has_operators_translates_to_parameterized_comparisons()
     {
         await using var context = await CreateSeededContextAsync();
 
         var sql = context.Products
-            .WhereBetween(p => p.Quantity, 10, 100)
+            .WhereInRangeExclusive(p => p.Quantity, 10, 100)
             .ToQueryString();
 
         Assert.Matches
@@ -115,12 +115,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereInRange_when_key_has_operators_translates_to_inclusive_comparisons()
+    public async Task WhereInRangeInclusive_when_key_has_operators_translates_to_inclusive_comparisons()
     {
         await using var context = await CreateSeededContextAsync();
 
         var sql = context.Products
-            .WhereInRange(p => p.Quantity, 10, 100)
+            .WhereInRangeInclusive(p => p.Quantity, 10, 100)
             .ToQueryString();
 
         Assert.Matches
@@ -133,12 +133,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereBetween_when_key_is_string_translates_to_parameterized_comparisons()
+    public async Task WhereInRangeExclusive_when_key_is_string_translates_to_parameterized_comparisons()
     {
         await using var context = await CreateSeededContextAsync();
 
         var sql = context.Products
-            .WhereBetween(p => p.Name, "d", "r")
+            .WhereInRangeExclusive(p => p.Name, "d", "r")
             .ToQueryString();
 
         Assert.Matches
@@ -151,12 +151,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereInRange_when_key_is_nullable_is_evaluated_by_the_database_and_skips_nulls()
+    public async Task WhereInRangeInclusive_when_key_is_nullable_is_evaluated_by_the_database_and_skips_nulls()
     {
         await using var context = await CreateSeededContextAsync();
 
         var names = await context.Products
-            .WhereInRange(p => p.Rating, 2, 4)
+            .WhereInRangeInclusive(p => p.Rating, 2, 4)
             .OrderBy(p => p.Id)
             .Select(p => p.Name)
             .ToArrayAsync();
@@ -167,12 +167,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereBetween_when_key_is_nullable_translates_to_parameterized_comparisons()
+    public async Task WhereInRangeExclusive_when_key_is_nullable_translates_to_parameterized_comparisons()
     {
         await using var context = await CreateSeededContextAsync();
 
         var sql = context.Products
-            .WhereBetween(p => p.Rating, 1, 5)
+            .WhereInRangeExclusive(p => p.Rating, 1, 5)
             .ToQueryString();
 
         Assert.Matches
@@ -185,12 +185,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereInRange_when_key_is_a_nullable_string_column_skips_nulls()
+    public async Task WhereInRangeInclusive_when_key_is_a_nullable_string_column_skips_nulls()
     {
         await using var context = await CreateSeededContextAsync();
 
         var names = await context.Products
-            .WhereInRange(p => p.Code!, "a", "c")
+            .WhereInRangeInclusive(p => p.Code!, "a", "c")
             .OrderBy(p => p.Id)
             .Select(p => p.Name)
             .ToArrayAsync();
@@ -201,12 +201,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereBetween_when_key_is_a_nullable_string_column_translates_the_null_check()
+    public async Task WhereInRangeExclusive_when_key_is_a_nullable_string_column_translates_the_null_check()
     {
         await using var context = await CreateSeededContextAsync();
 
         var sql = context.Products
-            .WhereBetween(p => p.Code!, "a", "c")
+            .WhereInRangeExclusive(p => p.Code!, "a", "c")
             .ToQueryString();
 
         Assert.Matches
@@ -219,14 +219,14 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereInRange_when_key_compares_through_the_interface_is_not_translated()
+    public async Task WhereInRangeInclusive_when_key_compares_through_the_interface_is_not_translated()
     {
         // bool implements IComparable<bool> but has no comparison operators, so the predicate
         // calls IComparable<bool>.CompareTo behind a Convert. EF Core does not translate that,
         // and it throws instead of silently evaluating on the client.
         await using var context = await CreateSeededContextAsync();
 
-        var query = context.Products.WhereInRange(p => p.Discontinued, false, true);
+        var query = context.Products.WhereInRangeInclusive(p => p.Discontinued, false, true);
 
         Assert.Throws<InvalidOperationException>(() => query.ToQueryString());
     }

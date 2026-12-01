@@ -30,7 +30,7 @@ internal sealed class Product
 (
     "Design",
     "MA0097:A class that implements IComparable<T> or IComparable should override comparison operators",
-    Justification = "The fixture exists to model a comparable type WITHOUT operators; defining them would send WhereBetween down the operator path this fixture is there to avoid."
+    Justification = "The fixture exists to model a comparable type WITHOUT operators; defining them would send WhereInRangeExclusive down the operator path this fixture is there to avoid."
 )]
 [SuppressMessage
 (
@@ -64,8 +64,8 @@ internal sealed class Level : IComparable<Level>
 
 /// <summary>
 /// Defines <c>&gt;</c> and <c>&lt;</c> but not <c>&gt;=</c> and <c>&lt;=</c> (C# only requires
-/// each pair together), so <c>WhereBetween</c> can use its operators while
-/// <c>WhereInRange</c> has to fall back to <c>CompareTo</c>.
+/// each pair together), so <c>WhereInRangeExclusive</c> can use its operators while
+/// <c>WhereInRangeInclusive</c> has to fall back to <c>CompareTo</c>.
 /// </summary>
 [SuppressMessage
 (

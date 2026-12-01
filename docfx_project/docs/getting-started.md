@@ -23,7 +23,7 @@ Install-Package Wolfgang.Extensions.IQueryable
 
 ## Quick Start
 
-Add the namespace, then call `WhereBetween` or `WhereInRange` on any `IQueryable<T>`:
+Add the namespace, then call `WhereInRangeExclusive` or `WhereInRangeInclusive` on any `IQueryable<T>`:
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
@@ -32,20 +32,22 @@ using Wolfgang.Extensions.IQueryable;
 // Both bounds inclusive. EF Core sends this to the database as
 //   WHERE "o"."Total" >= @lower AND "o"."Total" <= @upper
 var midSizedOrders = await db.Orders
-    .WhereInRange(o => o.Total, 100m, 500m)
+    .WhereInRangeInclusive(o => o.Total, 100m, 500m)
     .ToListAsync();
 
 // Both bounds exclusive:
 //   WHERE "o"."Placed" > @lower AND "o"."Placed" < @upper
 var duringQ2 = await db.Orders
-    .WhereBetween(o => o.Placed, new DateTime(2026, 3, 31), new DateTime(2026, 7, 1))
+    .WhereInRangeExclusive(o => o.Placed, new DateTime(2026, 3, 31), new DateTime(2026, 7, 1))
     .ToListAsync();
 ```
 
 | Method | Bounds | Comparison |
 |---|---|---|
-| `WhereBetween(keySelector, lowerBound, upperBound)` | Both exclusive | `lowerBound < key < upperBound` |
-| `WhereInRange(keySelector, lowerBound, upperBound)` | Both inclusive | `lowerBound <= key <= upperBound` |
+| `WhereInRangeExclusive(keySelector, lowerBound, upperBound)` | Both exclusive | `lowerBound < key < upperBound` |
+| `WhereInRangeInclusive(keySelector, lowerBound, upperBound)` | Both inclusive | `lowerBound <= key <= upperBound` |
+
+SQL's `BETWEEN` includes both ends, so it matches `WhereInRangeInclusive`, not `WhereInRangeExclusive`.
 
 The bounds are captured the way a local variable is, so the provider sends them as query parameters and not as SQL literals.
 
@@ -70,7 +72,7 @@ A nullable value-type key (`decimal?`, `DateTime?`, `int?`, ...) is handled by a
 
 ```csharp
 // WHERE "o"."Discount" >= @lower AND "o"."Discount" <= @upper
-var discounted = db.Orders.WhereInRange(o => o.Discount, 1m, 5m);
+var discounted = db.Orders.WhereInRangeInclusive(o => o.Discount, 1m, 5m);
 ```
 
 ### An enum key does not compile
@@ -78,7 +80,7 @@ var discounted = db.Orders.WhereInRange(o => o.Discount, 1m, 5m);
 Enums implement only the non-generic `IComparable`, so they fail with CS0315. Compare the underlying number instead:
 
 ```csharp
-var open = db.Orders.WhereInRange(o => (int)o.Status, (int)Status.New, (int)Status.Shipped);
+var open = db.Orders.WhereInRangeInclusive(o => (int)o.Status, (int)Status.New, (int)Status.Shipped);
 ```
 
 ### "The LINQ expression could not be translated"
