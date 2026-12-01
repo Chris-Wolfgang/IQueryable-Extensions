@@ -34,8 +34,9 @@ namespace Wolfgang.Extensions.IQueryable;
 /// <para>
 /// The bounds are captured as closure values, so providers send them as query parameters. If
 /// the lower bound is above the upper bound, no element matches; the bounds are not swapped.
-/// The key selector's body appears twice in the predicate, so an in-memory query evaluates it
-/// twice per element.
+/// The key selector's body appears in each comparison, so an in-memory query evaluates it
+/// twice per element, and a third time for a reference-type key, whose predicate checks the
+/// key for <see langword="null"/> first.
 /// </para>
 /// <para>
 /// For <see cref="string"/> keys an in-memory query compares with the current culture, while a
@@ -45,10 +46,10 @@ namespace Wolfgang.Extensions.IQueryable;
 /// <para>
 /// A bound is never <see langword="null"/>: a null bound throws
 /// <see cref="ArgumentNullException"/>, because a database would compare against <c>NULL</c> and
-/// match nothing while an in-memory query would not. A <see langword="null"/> key of a reference
-/// type (a null <see cref="string"/>, say) matches nothing in a database, but an in-memory query
-/// throws <see cref="NullReferenceException"/> when it calls <c>CompareTo</c> on it; filter the
-/// nulls out first if the data can hold them.
+/// match nothing while an in-memory query would not. An element whose key is
+/// <see langword="null"/> (a null <see cref="string"/>, say) is never kept: a database does not
+/// match <c>NULL</c>, and for a reference-type key the predicate checks for
+/// <see langword="null"/> before it compares, so an in-memory query drops the element too.
 /// </para>
 /// <para>
 /// <c>TKey</c> must implement <see cref="IComparable{T}"/> of itself. A nullable value-type key
@@ -311,7 +312,7 @@ public static class QueryableRangeExtensions
     /// <summary>
     /// Builds <c>x =&gt; lower &lt; key(x) &amp;&amp; key(x) &lt; upper</c> (or the inclusive form)
     /// over the selector's own parameter, so the result is a plain predicate a provider can
-    /// translate.
+    /// translate. For a reference-type key it is <c>x =&gt; key(x) != null &amp;&amp; (...)</c>.
     /// </summary>
     private static Expression<Func<TSource, bool>> BuildNonNullableRangePredicate<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
@@ -327,10 +328,24 @@ public static class QueryableRangeExtensions
 
         var aboveLower = CompareNonNullable<TKey>(key, lower, inclusive ? ExpressionType.GreaterThanOrEqual : ExpressionType.GreaterThan);
         var belowUpper = CompareNonNullable<TKey>(key, upper, inclusive ? ExpressionType.LessThanOrEqual : ExpressionType.LessThan);
+        var inRange = Expression.AndAlso(aboveLower, belowUpper);
 
+        if (typeof(TKey).IsValueType)
+        {
+            return Expression.Lambda<Func<TSource, bool>>(inRange, keySelector.Parameters);
+        }
+
+        // A reference-type key can be null. A database never matches NULL, but in memory the
+        // comparison would call CompareTo, or the type's own operator, on a null key. Checking
+        // first makes an in-memory query drop the element as the database does. It is a
+        // reference comparison, so the type's own != is never called.
         return Expression.Lambda<Func<TSource, bool>>
         (
-            Expression.AndAlso(aboveLower, belowUpper),
+            Expression.AndAlso
+            (
+                Expression.ReferenceNotEqual(key, Expression.Constant(null, typeof(TKey))),
+                inRange
+            ),
             keySelector.Parameters
         );
     }

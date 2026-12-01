@@ -78,7 +78,7 @@ methods build the comparison as an expression tree instead:
 - Nullable value-type keys (`decimal?`, `DateTime?`, `int?`, ...) work through a second overload of each method. The bounds stay non-nullable, and an element whose key is null is never kept.
 - Enums implement only the non-generic `IComparable`, so they do not compile as keys. Cast the enum to its number.
 - If the lower bound is above the upper bound, the query returns nothing.
-- A null bound throws `ArgumentNullException`. A null `string` key matches nothing in the database; in memory it throws `NullReferenceException`, so filter nulls out first.
+- A null bound throws `ArgumentNullException`. An element whose key is null (a null `string`, say) is never kept, in memory or in the database.
 - In memory, `string` keys compare with the current culture; in the database, the column's collation decides.
 
 **Examples:**

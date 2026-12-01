@@ -185,6 +185,40 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
+    public async Task WhereInRange_when_key_is_a_nullable_string_column_skips_nulls()
+    {
+        await using var context = await CreateSeededContextAsync();
+
+        var names = await context.Products
+            .WhereInRange(p => p.Code!, "a", "c")
+            .OrderBy(p => p.Id)
+            .Select(p => p.Name)
+            .ToArrayAsync();
+
+        Assert.Equal(new[] { "lamp" }, names);
+    }
+
+
+
+    [Fact]
+    public async Task WhereBetween_when_key_is_a_nullable_string_column_translates_the_null_check()
+    {
+        await using var context = await CreateSeededContextAsync();
+
+        var sql = context.Products
+            .WhereBetween(p => p.Code!, "a", "c")
+            .ToQueryString();
+
+        Assert.Matches
+        (
+            @"WHERE ""p""\.""Code"" IS NOT NULL AND ""p""\.""Code"" > @\w+ AND ""p""\.""Code"" < @\w+",
+            sql
+        );
+    }
+
+
+
+    [Fact]
     public async Task WhereInRange_when_key_compares_through_the_interface_is_not_translated()
     {
         // bool implements IComparable<bool> but has no comparison operators, so the predicate
@@ -219,9 +253,9 @@ public sealed class QueryableRangeEfCoreTranslationTests
         context.Products.AddRange
         (
             new Product { Id = 1, Name = "chair", Quantity = 150, Added = new DateTime(2026, 3, 31), Discontinued = true, Rating = 5 },
-            new Product { Id = 2, Name = "lamp", Quantity = 100, Added = new DateTime(2026, 4, 1), Rating = 2 },
+            new Product { Id = 2, Name = "lamp", Quantity = 100, Added = new DateTime(2026, 4, 1), Rating = 2, Code = "b" },
             new Product { Id = 3, Name = "pencil", Quantity = 5, Added = new DateTime(2026, 5, 15) },
-            new Product { Id = 4, Name = "ruler", Quantity = 10, Added = new DateTime(2026, 6, 30), Rating = 4 },
+            new Product { Id = 4, Name = "ruler", Quantity = 10, Added = new DateTime(2026, 6, 30), Rating = 4, Code = "d" },
             new Product { Id = 5, Name = "stapler", Quantity = 50, Added = new DateTime(2026, 7, 1) }
         );
 
@@ -283,6 +317,10 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
         public int? Rating { get; set; }
+
+
+
+        public string? Code { get; set; }
     }
 }
 #endif
