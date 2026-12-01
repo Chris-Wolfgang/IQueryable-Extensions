@@ -234,11 +234,11 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     // Each test gets its own in-memory database; it lives as long as the open connection,
-    // which the context owns and closes on dispose.
+    // which the context owns and closes on dispose. The context exists before anything that
+    // can throw, and the guard disposes it (and so the connection) unless it is handed back.
     private static async Task<ShopContext> CreateSeededContextAsync()
     {
         var connection = new SqliteConnection("DataSource=:memory:");
-        await connection.OpenAsync();
 
         var context = new ShopContext
         (
@@ -247,6 +247,10 @@ public sealed class QueryableRangeEfCoreTranslationTests
                 .UseSqlite(connection)
                 .Options
         );
+
+        await using var guard = new DisposeUnlessKept(context);
+
+        await connection.OpenAsync();
 
         await context.Database.EnsureCreatedAsync();
 
@@ -261,7 +265,34 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
         await context.SaveChangesAsync();
 
-        return context;
+        return guard.Keep(context);
+    }
+
+
+
+    // Disposes its target when the scope ends, unless Keep was called first.
+    private sealed class DisposeUnlessKept : IAsyncDisposable
+    {
+        private IAsyncDisposable? _target;
+
+
+
+        public DisposeUnlessKept(IAsyncDisposable target)
+        {
+            _target = target;
+        }
+
+
+
+        public T Keep<T>(T value)
+        {
+            _target = null;
+            return value;
+        }
+
+
+
+        public ValueTask DisposeAsync() => _target?.DisposeAsync() ?? default;
     }
 
 
