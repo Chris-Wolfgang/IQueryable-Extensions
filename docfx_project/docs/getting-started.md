@@ -64,14 +64,13 @@ Whether a comparison reaches the database is the provider's decision. For exampl
 
 ## Common Issues
 
-### A nullable column does not compile
+### Nullable columns
 
-`decimal?`, `DateTime?` and other nullable value types do not implement `IComparable<T>`, so `WhereBetween(o => o.Discount, 1m, 5m)` on a `decimal?` property fails with CS0313. Filter the nulls out and select the value:
+A nullable value-type key (`decimal?`, `DateTime?`, `int?`, ...) is handled by a second overload of each method. The bounds are not nullable, and a row whose key is null is never kept:
 
 ```csharp
-var discounted = db.Orders
-    .Where(o => o.Discount != null)
-    .WhereInRange(o => o.Discount!.Value, 1m, 5m);
+// WHERE "o"."Discount" >= @lower AND "o"."Discount" <= @upper
+var discounted = db.Orders.WhereInRange(o => o.Discount, 1m, 5m);
 ```
 
 ### An enum key does not compile

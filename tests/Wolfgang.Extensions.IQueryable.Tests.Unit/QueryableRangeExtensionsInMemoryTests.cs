@@ -167,6 +167,46 @@ public class QueryableRangeExtensionsInMemoryTests
 
 
 
+    [Fact]
+    public void WhereBetween_when_key_is_nullable_keeps_the_strictly_inside_values_and_drops_nulls()
+    {
+        var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m, null }.AsQueryable();
+
+        Assert.Equal(new decimal?[] { 50m }, discounts.WhereBetween(d => d, 10m, 100m).ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_is_nullable_keeps_the_bounds_too_and_drops_nulls()
+    {
+        var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m, null }.AsQueryable();
+
+        Assert.Equal(new decimal?[] { 10m, 50m, 100m }, discounts.WhereInRange(d => d, 10m, 100m).ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_is_nullable_without_operators_keeps_matches_and_drops_nulls()
+    {
+        var flags = new bool?[] { null, false, true }.AsQueryable();
+
+        Assert.Equal(new bool?[] { true }, flags.WhereInRange(f => f, true, true).ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereBetween_when_key_is_nullable_without_operators_keeps_nothing_between_false_and_true()
+    {
+        var flags = new bool?[] { null, false, true }.AsQueryable();
+
+        Assert.Empty(flags.WhereBetween(f => f, false, true));
+    }
+
+
+
     // The reference the filters must agree with: the same CompareTo calls the in-memory
     // IsBetween / IsInRange of Wolfgang.Extensions.IComparable make.
     private static bool IsBetween<T>(T value, T lower, T upper) where T : IComparable<T> =>
