@@ -15,6 +15,7 @@
 		<PackageProjectUrl>https://github.com/Chris-Wolfgang/IQueryable-Extensions</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/Chris-Wolfgang/IQueryable-Extensions.git</RepositoryUrl>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageIcon>icon.png</PackageIcon>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageTags>iqueryable;linq;entity-framework;range;between;extension-methods</PackageTags>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
@@ -35,6 +36,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <None Include="..\..\assets\icon.png">
+	    <Pack>True</Pack>
+	    <PackagePath>\</PackagePath>
+	  </None>
 	  <None Include="..\..\README.md">
 	    <Pack>True</Pack>
 	    <PackagePath>\</PackagePath>
