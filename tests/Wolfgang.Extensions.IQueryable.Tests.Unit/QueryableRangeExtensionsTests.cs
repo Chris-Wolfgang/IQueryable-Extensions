@@ -110,6 +110,21 @@ public class QueryableRangeExtensionsTests
 
 
     [Fact]
+    public void WhereInRangeExclusive_when_key_operators_do_not_return_bool_compares_through_CompareTo()
+    {
+        // Verdict's > and < return a Verdict; combining them with && would throw.
+        var predicate = PredicateOf(new RecordingQueryable<Verdict>().WhereInRangeExclusive(v => v, new Verdict(1), new Verdict(4)));
+
+        var lower = (BinaryExpression)RangeOf(predicate).Left;
+        var upper = (BinaryExpression)RangeOf(predicate).Right;
+
+        Assert.Equal(typeof(IComparable<Verdict>), ((MethodCallExpression)lower.Left).Method.DeclaringType);
+        Assert.Equal(typeof(IComparable<Verdict>), ((MethodCallExpression)upper.Left).Method.DeclaringType);
+    }
+
+
+
+    [Fact]
     public void WhereInRangeExclusive_when_key_is_a_reference_type_checks_for_null_before_comparing()
     {
         var predicate = PredicateOf(new RecordingQueryable<Product>().WhereInRangeExclusive(p => p.Name, "d", "r"));

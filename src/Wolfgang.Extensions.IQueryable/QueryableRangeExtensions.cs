@@ -505,8 +505,9 @@ public static class QueryableRangeExtensions
             var operand = Expression.Default(typeof(TKey));
             try
             {
-                _ = Expression.MakeBinary(comparison, operand, operand);
-                return true;
+                // C# lets a comparison operator return something other than bool. Such an
+                // operator cannot be combined with && into a predicate, so it does not count.
+                return Expression.MakeBinary(comparison, operand, operand).Type == typeof(bool);
             }
             catch (InvalidOperationException)
             {

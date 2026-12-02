@@ -260,6 +260,34 @@ public class QueryableRangeExtensionsInMemoryTests
 
 
 
+    [Fact]
+    public void WhereInRangeExclusive_when_key_operators_do_not_return_bool_keeps_the_strictly_inside_elements()
+    {
+        var verdicts = new[] { new Verdict(1), new Verdict(2), new Verdict(3), new Verdict(4) }.AsQueryable();
+
+        var values = verdicts
+            .WhereInRangeExclusive(v => v, new Verdict(1), new Verdict(4))
+            .Select(v => v.Value);
+
+        Assert.Equal(new[] { 2, 3 }, values.ToArray());
+    }
+
+
+
+    [Fact]
+    public void Verdict_operators_when_called_return_the_greater_and_the_lesser_operand()
+    {
+        var one = new Verdict(1);
+        var two = new Verdict(2);
+
+        Assert.Same(two, one > two);
+        Assert.Same(two, two > one);
+        Assert.Same(one, one < two);
+        Assert.Same(one, two < one);
+    }
+
+
+
     // The reference the filters must agree with: the same CompareTo calls the in-memory
     // IsBetween / IsInRange of Wolfgang.Extensions.IComparable make.
     private static bool IsBetween<T>(T value, T lower, T upper) where T : IComparable<T> =>
