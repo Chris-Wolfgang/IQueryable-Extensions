@@ -72,7 +72,7 @@ methods build the comparison as an expression tree instead:
 |---|---|---|
 | Numbers, `decimal`, `DateTime`, `DateOnly`, `char` and other types with comparison operators | `>` / `<` / `>=` / `<=` | Translated by providers that support the type |
 | `string` | `string.CompareTo(string)` | EF Core rewrites it to a SQL comparison |
-| `Guid` | Operators on .NET 7 and later; `IComparable<Guid>.CompareTo` on .NET Framework | Depends on the provider |
+| `Guid` | Operators on .NET 7 and later; `IComparable<Guid>.CompareTo` before .NET 7 (.NET Framework, .NET Core 3.1, .NET 5 and .NET 6) | Depends on the provider |
 | Any other `IComparable<T>` type (for example `bool`, or your own type without operators) | `IComparable<T>.CompareTo` | Works in memory; EF Core does not translate it |
 
 - The bounds are captured like local variables, so providers send them as query parameters, not SQL literals. EF Core 10 names them `@lowerBound` and `@upperBound`; EF Core 8 and 9 name them `@__lowerBound_0` and `@__upperBound_1`.
@@ -80,6 +80,7 @@ methods build the comparison as an expression tree instead:
 - Nullable value-type keys (`decimal?`, `DateTime?`, `int?`, ...) work through a second overload of each method. The bounds stay non-nullable, and an element whose key is null is never kept.
 - Enums implement only the non-generic `IComparable`, so they do not compile as keys. Cast the enum to its number.
 - If the lower bound is above the upper bound, the query returns nothing.
+- Pass bounds of the key's own type. Bounds of a wider type (`long` bounds for an `int` column, say) make the key the wider type, and the database then casts the column (`CAST("Qty" AS INTEGER) >= @lowerBound`), which can stop it using an index.
 - A null bound throws `ArgumentNullException`. An element whose key is null (a null `string`, say) is never kept, in memory or in the database.
 - In memory, `string` keys compare with the current culture; in the database, the column's collation decides.
 

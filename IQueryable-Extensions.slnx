@@ -51,6 +51,7 @@
     <File Path=".github/workflows/codeql.yaml" />
     <File Path=".github/workflows/copilot-code-review.yml" />
     <File Path=".github/workflows/docfx.yaml" />
+    <File Path=".github/workflows/fuzz.yaml" />
     <File Path=".github/workflows/license-audit.yaml" />
     <File Path=".github/workflows/pr.yaml" />
     <File Path=".github/workflows/protected-files.yaml" />
