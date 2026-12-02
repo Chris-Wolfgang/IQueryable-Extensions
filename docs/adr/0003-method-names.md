@@ -22,10 +22,10 @@ We will have one method, `WhereInRange`, that takes the bounds' treatment as a r
 
 | `RangeBounds` | Value | Predicate |
 |---|---|---|
-| `Exclusive` | 0 | `lower < key < upper` |
-| `IncludeLower` | 1 | `lower <= key < upper` |
-| `IncludeUpper` | 2 | `lower < key <= upper` |
-| `Inclusive` | `IncludeLower \| IncludeUpper` (3) | `lower <= key <= upper` |
+| `Inclusive` | 0 | `lower <= key <= upper` |
+| `ExcludeLower` | 1 | `lower < key <= upper` |
+| `ExcludeUpper` | 2 | `lower <= key < upper` |
+| `Exclusive` | `ExcludeLower \| ExcludeUpper` (3) | `lower < key < upper` |
 
 `WhereInRangeExclusive` and `WhereInRangeInclusive` stay as shorthands that call it with `Exclusive` and `Inclusive`,
 so the two most common shapes keep a short call site.
@@ -34,6 +34,9 @@ so the two most common shapes keep a short call site.
   values. Any other value (`(RangeBounds)4`, a negative number) throws `ArgumentOutOfRangeException`.
 - The argument has no default value. A default would hide the treatment of the bounds at the call site, which is the
   problem the rename in #44 fixed.
+- The flags exclude a bound, so the zero value is `Inclusive`. Zero is what `default(RangeBounds)` is, and what an
+  enum field, a deserialized property or a database column holds when nothing set it. If that happens, the query
+  keeps the endpoints, as SQL `BETWEEN` and `IsInRange` do, rather than silently dropping them (review of #76).
 - The enum only decides which comparison operators the predicate is built from (`>` or `>=`, `<` or `<=`), so a
   provider sees the same expression tree it would see for a hand-written range.
 - The name avoids "between" for the reason above, and says nothing about the bounds because the argument does.
@@ -43,6 +46,9 @@ so the two most common shapes keep a short call site.
 - **Only the two fixed methods.** Leaves half-open ranges unsupported.
 - **A `bool` per bound (`includeLower`, `includeUpper`).** Two positional `bool` arguments read as
   `WhereInRange(x => x.Day, start, end, true, false)`, which hides which bound is which.
+- **Flags that include a bound** (`Exclusive = 0`, `IncludeLower`, `IncludeUpper`, `Inclusive = 3`). The first
+  version of #76. It reads as well at a call site, but it makes the zero value `Exclusive`, so an unset value silently
+  drops both endpoints.
 - **Four named methods** (`WhereInRangeIncludeLower`, ...). Doubles the method count again for the nullable overloads,
   and a caller who computes the treatment at run time has to branch between methods.
 - **One method only, dropping the shorthands.** One way to write each query, but the two most common shapes would
@@ -59,3 +65,5 @@ so the two most common shapes keep a short call site.
   README states the mapping.
 - A new treatment of the bounds would need a new enum value, and every combination of the two existing flags is
   already taken, so the enum is complete for a range with two bounds.
+- The zero member is `Inclusive`, not `None`, so Sonar's S2346 ("zero-value members should be named None") is
+  suppressed on the enum with this record as the reason.
