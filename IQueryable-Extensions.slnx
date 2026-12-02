@@ -104,7 +104,9 @@
   <Folder Name="/.root/scripts/templates/">
     <File Path="scripts/templates/maintenance-parent-body.md" />
   </Folder>
-  <Folder Name="/benchmarks/" />
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Wolfgang.Extensions.IQueryable.Benchmarks/Wolfgang.Extensions.IQueryable.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/examples/" />
   <Folder Name="/src/">
     <Project Path="src/Wolfgang.Extensions.IQueryable/Wolfgang.Extensions.IQueryable.csproj" />
