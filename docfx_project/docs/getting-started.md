@@ -23,7 +23,7 @@ Install-Package Wolfgang.Extensions.IQueryable
 
 ## Quick Start
 
-Add the namespace, then call `WhereInRangeExclusive` or `WhereInRangeInclusive` on any `IQueryable<T>`:
+Add the namespace, then call `WhereInRange`, `WhereInRangeExclusive` or `WhereInRangeInclusive` on any `IQueryable<T>`:
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
@@ -35,19 +35,25 @@ var midSizedOrders = await db.Orders
     .WhereInRangeInclusive(o => o.Total, 100m, 500m)
     .ToListAsync();
 
-// Both bounds exclusive:
-//   WHERE "o"."Placed" > @lowerBound AND "o"."Placed" < @upperBound
+// Half-open: the first day of the quarter is included, the first day of the next is not.
+//   WHERE "o"."Placed" >= @lowerBound AND "o"."Placed" < @upperBound
 var duringQ2 = await db.Orders
-    .WhereInRangeExclusive(o => o.Placed, new DateTime(2026, 3, 31), new DateTime(2026, 7, 1))
+    .WhereInRange(o => o.Placed, new DateTime(2026, 4, 1), new DateTime(2026, 7, 1), RangeBounds.ExcludeUpper)
     .ToListAsync();
 ```
 
-| Method | Bounds | Comparison |
-|---|---|---|
-| `WhereInRangeExclusive(keySelector, lowerBound, upperBound)` | Both exclusive | `lowerBound < key < upperBound` |
-| `WhereInRangeInclusive(keySelector, lowerBound, upperBound)` | Both inclusive | `lowerBound <= key <= upperBound` |
+| Call | Comparison |
+|---|---|
+| `WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Inclusive)` | `lowerBound <= key <= upperBound` |
+| `WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.ExcludeLower)` | `lowerBound < key <= upperBound` |
+| `WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.ExcludeUpper)` | `lowerBound <= key < upperBound` |
+| `WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Exclusive)` | `lowerBound < key < upperBound` |
+| `WhereInRangeExclusive(keySelector, lowerBound, upperBound)` | Shorthand for `RangeBounds.Exclusive` |
+| `WhereInRangeInclusive(keySelector, lowerBound, upperBound)` | Shorthand for `RangeBounds.Inclusive` |
 
-SQL's `BETWEEN` includes both ends, so it matches `WhereInRangeInclusive`, not `WhereInRangeExclusive`.
+`RangeBounds` is a `[Flags]` enum whose flags exclude a bound, so `Exclusive` is `ExcludeLower | ExcludeUpper` and the zero value is `Inclusive`. The argument has no default, so the call always says which bounds are excluded; any value other than the four throws `ArgumentOutOfRangeException`.
+
+SQL's `BETWEEN` includes both ends, so it matches `RangeBounds.Inclusive`, not the exclusive form.
 
 The bounds are captured the way a local variable is, so the provider sends them as query parameters and not as SQL literals. EF Core 10 names them `@lowerBound` and `@upperBound`; EF Core 8 and 9 name them `@__lowerBound_0` and `@__upperBound_1`.
 

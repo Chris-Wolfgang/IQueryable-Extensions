@@ -11,7 +11,7 @@
 		<AssemblyVersion>0.1.0.0</AssemblyVersion>
 		<FileVersion>$([System.Text.RegularExpressions.Regex]::Replace("$(Version)", "[-+].*$", "")).0</FileVersion>
 		<Title>$(AssemblyName)</Title>
-		<Description>WhereInRangeExclusive and WhereInRangeInclusive range filters for IQueryable&lt;T&gt; that LINQ providers such as Entity Framework Core translate to server-side SQL</Description>
+		<Description>WhereInRange, WhereInRangeExclusive and WhereInRangeInclusive range filters for IQueryable&lt;T&gt; that LINQ providers such as Entity Framework Core translate to server-side SQL</Description>
 		<PackageProjectUrl>https://github.com/Chris-Wolfgang/IQueryable-Extensions</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/Chris-Wolfgang/IQueryable-Extensions.git</RepositoryUrl>
 		<PackageReadmeFile>README.md</PackageReadmeFile>

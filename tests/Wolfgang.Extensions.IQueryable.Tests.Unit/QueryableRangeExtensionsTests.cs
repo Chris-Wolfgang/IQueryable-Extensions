@@ -488,6 +488,127 @@ public class QueryableRangeExtensionsTests
 
 
 
+    [Theory]
+    [InlineData(RangeBounds.Exclusive, ExpressionType.GreaterThan, ExpressionType.LessThan)]
+    [InlineData(RangeBounds.ExcludeUpper, ExpressionType.GreaterThanOrEqual, ExpressionType.LessThan)]
+    [InlineData(RangeBounds.ExcludeLower, ExpressionType.GreaterThan, ExpressionType.LessThanOrEqual)]
+    [InlineData(RangeBounds.Inclusive, ExpressionType.GreaterThanOrEqual, ExpressionType.LessThanOrEqual)]
+    public void WhereInRange_when_bounds_is_given_builds_the_matching_comparisons(RangeBounds bounds, ExpressionType lower, ExpressionType upper)
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereInRange(p => p.Price, 10m, 100m, bounds));
+
+        Assert.Equal(lower, ((BinaryExpression)predicate.Body).Left.NodeType);
+        Assert.Equal(upper, ((BinaryExpression)predicate.Body).Right.NodeType);
+    }
+
+
+
+    [Theory]
+    [InlineData(RangeBounds.Exclusive, ExpressionType.GreaterThan, ExpressionType.LessThan)]
+    [InlineData(RangeBounds.ExcludeUpper, ExpressionType.GreaterThanOrEqual, ExpressionType.LessThan)]
+    [InlineData(RangeBounds.ExcludeLower, ExpressionType.GreaterThan, ExpressionType.LessThanOrEqual)]
+    [InlineData(RangeBounds.Inclusive, ExpressionType.GreaterThanOrEqual, ExpressionType.LessThanOrEqual)]
+    public void WhereInRange_when_key_is_nullable_builds_the_matching_lifted_comparisons(RangeBounds bounds, ExpressionType lower, ExpressionType upper)
+    {
+        var predicate = PredicateOf(new RecordingQueryable<decimal?>().WhereInRange(d => d, 10m, 100m, bounds));
+
+        Assert.Equal(lower, ((BinaryExpression)predicate.Body).Left.NodeType);
+        Assert.Equal(upper, ((BinaryExpression)predicate.Body).Right.NodeType);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_bounds_is_the_default_value_includes_both_bounds()
+    {
+        // default(RangeBounds) is what an unset field or a missing deserialized value holds; it
+        // must keep the endpoints, as SQL BETWEEN does.
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereInRange(p => p.Price, 10m, 100m, default));
+
+        Assert.Equal(RangeBounds.Inclusive, default(RangeBounds));
+        Assert.Equal(ExpressionType.GreaterThanOrEqual, ((BinaryExpression)predicate.Body).Left.NodeType);
+        Assert.Equal(ExpressionType.LessThanOrEqual, ((BinaryExpression)predicate.Body).Right.NodeType);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_is_a_string_and_bounds_is_ExcludeUpper_compares_through_string_CompareTo()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereInRange(p => p.Name, "d", "r", RangeBounds.ExcludeUpper));
+
+        var lower = (BinaryExpression)RangeOf(predicate).Left;
+        var upper = (BinaryExpression)RangeOf(predicate).Right;
+
+        Assert.Equal(ExpressionType.GreaterThanOrEqual, lower.NodeType);
+        Assert.Equal(ExpressionType.LessThan, upper.NodeType);
+        Assert.Equal(typeof(string), ((MethodCallExpression)lower.Left).Method.DeclaringType);
+    }
+
+
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(7)]
+    [InlineData(-1)]
+    public void WhereInRange_when_bounds_is_not_a_defined_value_throws_ArgumentOutOfRangeException(int value)
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new RecordingQueryable<Product>().WhereInRange(p => p.Price, 1m, 2m, (RangeBounds)value));
+
+        Assert.Equal("bounds", exception.ParamName);
+        Assert.Equal((RangeBounds)value, exception.ActualValue);
+        Assert.StartsWith("Must be RangeBounds.Inclusive, ExcludeLower, ExcludeUpper or Exclusive.", exception.Message, StringComparison.Ordinal);
+    }
+
+
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(-1)]
+    public void WhereInRange_when_key_is_nullable_and_bounds_is_not_a_defined_value_throws_ArgumentOutOfRangeException(int value)
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new RecordingQueryable<decimal?>().WhereInRange(d => d, 1m, 2m, (RangeBounds)value));
+
+        Assert.Equal("bounds", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_source_is_null_throws_ArgumentNullException()
+    {
+        IQueryable<Product> source = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => source.WhereInRange(p => p.Price, 1m, 2m, RangeBounds.Inclusive));
+
+        Assert.Equal("source", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_is_nullable_and_keySelector_is_null_throws_ArgumentNullException()
+    {
+        Expression<Func<decimal?, decimal?>> keySelector = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => new RecordingQueryable<decimal?>().WhereInRange(keySelector, 1m, 2m, RangeBounds.Inclusive));
+
+        Assert.Equal("keySelector", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_upperBound_is_null_and_bounds_is_undefined_reports_upperBound()
+    {
+        // The null checks come first, so an argument that is null is named before the enum.
+        var exception = Assert.Throws<ArgumentNullException>(() => new RecordingQueryable<Product>().WhereInRange(p => p.Name, "d", null!, (RangeBounds)4));
+
+        Assert.Equal("upperBound", exception.ParamName);
+    }
+
+
+
     // A reference-type key's predicate is `key != null && (lower && upper)`; this is the range part.
     private static BinaryExpression RangeOf(LambdaExpression predicate) =>
         (BinaryExpression)((BinaryExpression)predicate.Body).Right;
