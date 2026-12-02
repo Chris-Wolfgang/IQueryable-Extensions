@@ -6,8 +6,8 @@ Extension methods for IQueryable<T> that LINQ providers such as EF Core translat
 [![Downloads](https://img.shields.io/nuget/dt/Wolfgang.Extensions.IQueryable.svg?logo=nuget&label=downloads)](https://www.nuget.org/packages/Wolfgang.Extensions.IQueryable/)
 [![PR build](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/IQueryable-Extensions/pr.yaml?event=pull_request&label=PR%20build&logo=github)](https://github.com/Chris-Wolfgang/IQueryable-Extensions/actions/workflows/pr.yaml)
 [![release](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/IQueryable-Extensions/release.yaml?event=release&label=release&logo=github)](https://github.com/Chris-Wolfgang/IQueryable-Extensions/actions/workflows/release.yaml)
-[![Reproducible build](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/IQueryable-Extensions/reproducible-build.yaml?event=pull_request&label=reproducible%20build&logo=github)](docs/REPRODUCIBLE-BUILD.md)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Reproducible build](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/IQueryable-Extensions/reproducible-build.yaml?event=pull_request&label=reproducible%20build&logo=github)](https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/main/docs/REPRODUCIBLE-BUILD.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-Multi--Targeted-purple.svg)](https://dotnet.microsoft.com/)
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github)](https://github.com/Chris-Wolfgang/IQueryable-Extensions)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Chris-Wolfgang/IQueryable-Extensions/badge)](https://scorecard.dev/viewer/?uri=github.com/Chris-Wolfgang/IQueryable-Extensions)
@@ -21,13 +21,13 @@ Extension methods for IQueryable<T> that LINQ providers such as EF Core translat
 dotnet add package Wolfgang.Extensions.IQueryable
 ```
 
-**NuGet Package:** Coming soon to NuGet.org
+**NuGet Package:** [Wolfgang.Extensions.IQueryable](https://www.nuget.org/packages/Wolfgang.Extensions.IQueryable/)
 
 ---
 
 ## 📄 License
 
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License**. See the [LICENSE](https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/main/LICENSE) file for details.
 
 ---
 
@@ -35,8 +35,8 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 
 - **GitHub Repository:** [https://github.com/Chris-Wolfgang/IQueryable-Extensions](https://github.com/Chris-Wolfgang/IQueryable-Extensions)
 - **API Documentation:** https://Chris-Wolfgang.github.io/IQueryable-Extensions/
-- **Formatting Guide:** [docs/README-FORMATTING.md](docs/README-FORMATTING.md)
-- **Contributing Guide:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Formatting Guide:** [docs/README-FORMATTING.md](https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/main/docs/README-FORMATTING.md)
+- **Contributing Guide:** [CONTRIBUTING.md](https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/main/CONTRIBUTING.md)
 
 ---
 
@@ -181,7 +181,7 @@ dotnet format
 dotnet format --verify-no-changes
 ```
 
-See [docs/README-FORMATTING.md](docs/README-FORMATTING.md) for detailed formatting guidelines.
+See [docs/README-FORMATTING.md](https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/main/docs/README-FORMATTING.md) for detailed formatting guidelines.
 
 ### Building Documentation
 
@@ -242,7 +242,7 @@ Files never touched here come across as-is; files customised here get a `<file>.
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for:
+Contributions are welcome! Please see [CONTRIBUTING.md](https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/main/CONTRIBUTING.md) for:
 - Code quality standards
 - Build and test instructions
 - Pull request guidelines
