@@ -11,6 +11,11 @@ below.
 | # | Title | Status |
 |---|-------|--------|
 | [0000](0000-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0001](0001-null-bounds-throw-null-keys-are-dropped.md) | A null bound throws; an element with a null key is dropped | Accepted |
+| [0002](0002-nullable-keys.md) | Nullable keys: non-nullable bounds, and a second overload for nullable value types | Accepted |
+| [0003](0003-method-names.md) | The methods are `WhereInRangeExclusive` and `WhereInRangeInclusive` | Accepted |
+| [0004](0004-how-the-comparison-is-built.md) | Operators where the key type has them, `CompareTo` otherwise, decided per operator | Accepted |
+| [0005](0005-key-type-constraint.md) | The key type must implement `IComparable<TKey>` | Accepted |
 
 ## Status legend
 
