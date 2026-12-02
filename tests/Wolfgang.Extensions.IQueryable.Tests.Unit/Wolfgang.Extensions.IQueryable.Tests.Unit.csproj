@@ -3,7 +3,7 @@
 	<PropertyGroup>
 		<TargetFrameworks>net462;net472;net48;net481;net5.0;net6.0;net7.0;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
 		<!-- ImplicitUsings deliberately off, as in src. The
-		     test project targets net462 through net10.0; ImplicitUsings
+		     test project targets net462 through net11.0; ImplicitUsings
 		     is only available from net6.0+, so leaving it enabled created
 		     a per-TFM analyzer mismatch (using System; required on the
 		     older TFMs, redundant on the newer ones). Off = uniform. -->

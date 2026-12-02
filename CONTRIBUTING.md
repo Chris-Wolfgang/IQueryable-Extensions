@@ -80,7 +80,7 @@ You can contribute in several ways:
 
    One user-facing sentence describing what changed for the consumer.
    ```
-   `type` is one of `breaking`, `feature`, `fix`, `docs`, `internal`. `CHANGELOG.md` is never edited by
+   `type` is one of `breaking`, `feature`, `fix`, `docs`, `internal`, `dependencies`. `CHANGELOG.md` is never edited by
    hand — the fragments are assembled into it at release time (`scripts/changelog.ps1 assemble`). A
    `src/` change with no user-visible effect can carry the `no-changelog` label instead. Details in
    [changelog/unreleased/README.md](changelog/unreleased/README.md).

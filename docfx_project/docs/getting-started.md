@@ -59,7 +59,7 @@ The key type must implement `IComparable<T>` of itself. How the comparison is bu
 |---|---|---|
 | Numbers, `decimal`, `DateTime`, `DateOnly`, `char` and other types with comparison operators | `>` / `<` / `>=` / `<=` | Translated by providers that support the type |
 | `string` | `string.CompareTo(string)` | EF Core rewrites it to a SQL comparison |
-| `Guid` | Operators on .NET 7 and later; `IComparable<Guid>.CompareTo` on .NET Framework | Depends on the provider |
+| `Guid` | Operators on .NET 7 and later; `IComparable<Guid>.CompareTo` before .NET 7 (.NET Framework, .NET Core 3.1, .NET 5 and .NET 6) | Depends on the provider |
 | Any other `IComparable<T>` type (for example `bool`, or your own type without operators) | `IComparable<T>.CompareTo` | Works in memory; EF Core does not translate it |
 
 Whether a comparison reaches the database is the provider's decision. For example, EF Core's SQLite provider does not translate comparisons on `DateTimeOffset` or `TimeSpan`.
@@ -90,6 +90,10 @@ The provider cannot translate the comparison for that key type. See [Which key t
 ### The lower bound is above the upper bound
 
 No element can satisfy both comparisons, so the query returns nothing. The bounds are not swapped.
+
+### The query casts the column
+
+Pass bounds of the key's own type. Bounds of a wider type (`long` bounds for an `int` column, say) make the key the wider type, and the database then casts the column (`CAST("Qty" AS INTEGER) >= @lowerBound`), which can stop it using an index.
 
 ### Null bounds and null keys
 

@@ -28,8 +28,14 @@ namespace Wolfgang.Extensions.IQueryable;
 /// <para>
 /// Whether a comparison reaches the database is the provider's decision. EF Core's SQLite
 /// provider, for example, does not translate comparisons on <see cref="DateTimeOffset"/> or
-/// <see cref="TimeSpan"/>. <see cref="Guid"/> defines the comparison operators from .NET 7; on
-/// .NET Framework it compares through <c>CompareTo</c>.
+/// <see cref="TimeSpan"/>. <see cref="Guid"/> defines the comparison operators from .NET 7;
+/// before that (.NET Framework, .NET Core 3.1, .NET 5 and .NET 6) it compares through
+/// <c>CompareTo</c>.
+/// </para>
+/// <para>
+/// Pass bounds of the key's own type. Bounds of a wider type (<see cref="long"/> bounds for an
+/// <see cref="int"/> key, say) make <c>TKey</c> the wider type, so the key is converted and a
+/// database casts the column, which can stop it using an index.
 /// </para>
 /// <para>
 /// The bounds are captured as closure values, so providers send them as query parameters. EF

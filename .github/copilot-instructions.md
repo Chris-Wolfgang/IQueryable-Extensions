@@ -5,7 +5,7 @@
 **Wolfgang.Extensions.IQueryable** is a small .NET library with two extension methods for `IQueryable<T>`, `WhereInRangeExclusive` and `WhereInRangeInclusive`, in `src/Wolfgang.Extensions.IQueryable/QueryableRangeExtensions.cs`. They build range predicates as expression trees so LINQ providers such as EF Core evaluate them in SQL. The repository was generated from `Chris-Wolfgang/repo-template`; the workflows, scripts and analyzer configuration described below come from that template.
 
 **Repository Type**: Library, published to NuGet as `Wolfgang.Extensions.IQueryable`
-**Target Frameworks (src)**: `net462;netstandard2.0;net8.0;net10.0` (trim- and Native-AOT-compatible on net8.0+)
+**Target Frameworks (src)**: `net462;netstandard2.0;net8.0;net10.0;net11.0` (trim- and Native-AOT-compatible on net8.0+)
 **Test projects**: `tests/Wolfgang.Extensions.IQueryable.Tests.Unit` (xUnit 2, every TFM), `.Tests.Aot` (xUnit v3, Native AOT), `.Tests.Fuzz` (FsCheck properties)
 **Primary Language**: C#; the `scripts/` tooling is PowerShell 7 (`pwsh`). The one shell script is the git hook `.githooks/pre-commit` (bash, as git hooks must be), and CI `run:` steps use bash on the Linux/macOS stages.
 
@@ -35,8 +35,8 @@
 
 ### Critical Build Requirements
 - **Test projects**: every project under `tests/` is a test project (no name pattern). Every entry in its `<TargetFrameworks>` is tested, and a framework on which zero tests ran fails the stage.
-- **Code coverage**: **90 %** line coverage for assemblies under `src/`, **100 %** for assemblies under `tests/` (test code that never runs is dead code). Gated per assembly.
-- **Changelog fragment**: a PR that changes anything under `src/` must add `changelog/unreleased/<name>.md` (`type: breaking|feature|fix|docs|internal` + one user-facing sentence) or carry the `no-changelog` label. `CHANGELOG.md` is never edited by hand. See `changelog/unreleased/README.md`.
+- **Code coverage**: **95 %** line coverage for assemblies under `src/`, **100 %** for assemblies under `tests/` (test code that never runs is dead code). Gated per assembly.
+- **Changelog fragment**: a PR that changes anything under `src/` must add `changelog/unreleased/<name>.md` (`type: breaking|feature|fix|docs|internal|dependencies` + one user-facing sentence) or carry the `no-changelog` label. `CHANGELOG.md` is never edited by hand. See `changelog/unreleased/README.md`.
 - **Protected configuration files**: `.editorconfig`, `Directory.Build.props`, `Directory.Build.targets`, `BannedSymbols.txt`, `*.globalconfig`, `*.ruleset`, `*.DotSettings` and anything under `.github/workflows/` are classified by the **`Protected Files Guard`** (`.github/workflows/protected-files.yaml`): a PR that changes only protected files passes with a notice and merges on review; a PR that mixes them with other changes **fails the guard and nothing can bypass it** — split it. Keep such changes in their own PR. See `docs/WORKFLOW_SECURITY.md`.
 - **Security scanning**: gitleaks, DevSkim, CodeQL (security-extended), Semgrep, ReSharper InspectCode (error-severity findings fail), actionlint + zizmor on the workflow files (High-severity zizmor findings fail).
 - **Documentation**: `GenerateDocumentationFile` is on for every project under `src/`; a public member without an XML doc comment is CS1591 → Release error.
@@ -85,7 +85,7 @@ Runs on `pull_request` (plus `push` to `main`): the PR's own workflow file, conf
 
 1. **Secrets Scan (gitleaks)** and **Detect .NET Projects** (project discovery) run first; the **Protected Files Guard** classifies the PR's changed files from its own workflow.
 2. **Changelog Fragment Check** and **ReSharper InspectCode** run in parallel with the test stages.
-3. **Stage 1 Linux** (.NET 5.0–11.0, unit and integration test projects + coverage gate) → **Stage 2 Windows** (.NET Core 3.1, .NET 5.0–11.0, .NET Framework 4.6.2–4.8.1; the full-TFM backstop) → **Stage 3 macOS** (.NET 6.0–11.0). Each stage discovers the projects' target frameworks at run time. A test project that sets `<RequiresLinuxContainers>true</RequiresLinuxContainers>` (it needs Linux containers) runs on Stage 1 only; every other project runs on all three.
+3. **Stage 1 Linux** (.NET 5.0–11.0, unit and integration test projects + coverage gate) → **Stage 2 Windows** (.NET 5.0–11.0 and .NET Framework 4.6.2, 4.7.2, 4.8 and 4.8.1; the full-TFM backstop) → **Stage 3 macOS** (.NET 6.0–11.0). Each stage discovers the projects' target frameworks at run time. A test project that sets `<RequiresLinuxContainers>true</RequiresLinuxContainers>` (it needs Linux containers) runs on Stage 1 only; every other project runs on all three.
 4. **Security Scan (DevSkim)**; CodeQL, actionlint/zizmor, license audit and SBOM run from their own workflows.
 5. **Required checks** (ruleset): Protected Files Guard, Detect .NET Projects, Stages 1-5 (`Stage 4: Linux ARM64 Tests`, `Stage 5: Windows ARM64 Tests`), `AOT smoke (linux-arm64)`, DevSkim, CodeQL, gitleaks, Changelog Fragment Check. A repository adds Stage 4, Stage 5 and the arm64 AOT leg only after each has passed on its own `main` HEAD; a required check that never reports blocks every PR. InspectCode, actionlint/zizmor, license audit and SBOM are advisory.
 
@@ -192,7 +192,7 @@ This information has been validated against the template structure and GitHub wo
 2. **Adding Dependencies**: Use `dotnet add package` commands
 3. **Code Style**: Follow `.editorconfig` rules (file-scoped namespaces, `var` where the type is apparent, Allman braces)
 4. **Testing**: put test projects under `tests/`; keep the `.Tests.Unit` / `.Tests.Integration` suffixes
-5. **Coverage**: 90 % on `src/`, 100 % on `tests/`, per assembly
+5. **Coverage**: 95 % on `src/`, 100 % on `tests/`, per assembly
 6. **Changelog**: add a `changelog/unreleased/` fragment to any PR that touches `src/`
 7. **Protected files**: never bundle a workflow/config change with unrelated code; it will hold the whole PR for review
 8. **Security**: Review DevSkim / CodeQL / InspectCode findings and address security concerns
