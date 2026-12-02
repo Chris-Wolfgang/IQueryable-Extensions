@@ -27,7 +27,7 @@ puts that rule in the signature.
 
 ## Alternatives considered
 
-- **Nullable bounds on the nullable overload.** It would compile `WhereInRangeInclusive(x => x.Discount, null, 5m)`,
+- **Nullable bounds on the nullable overload.** It would compile `WhereInRangeIncludeBoth(x => x.Discount, null, 5m)`,
   which can only throw.
 - **Tell callers to write `x => x.Discount.Value` or `x => x.Code!`.** It works, but every caller pays for it, and
   `.Value` changes the expression the provider sees.

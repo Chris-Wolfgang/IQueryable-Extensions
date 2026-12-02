@@ -6,7 +6,7 @@ using BenchmarkDotNet.Attributes;
 namespace Wolfgang.Extensions.IQueryable.Benchmarks;
 
 /// <summary>
-/// Measures what a call to <c>WhereInRangeExclusive</c> / <c>WhereInRangeInclusive</c> costs:
+/// Measures what a call to <c>WhereInRangeExcludeBoth</c> / <c>WhereInRangeIncludeBoth</c> costs:
 /// building the predicate and appending it to the query. Nothing is enumerated, because the
 /// library's work ends when the query is composed; running it is the provider's cost. Each
 /// benchmark returns the composed query's expression, since BenchmarkDotNet rejects a method
@@ -43,27 +43,27 @@ public class RangePredicateBenchmarks
 
     /// <summary>A key with comparison operators: plain <c>&gt;</c> and <c>&lt;</c>.</summary>
     [Benchmark]
-    public Expression WhereInRangeExclusive_Decimal() =>
-        _rows.WhereInRangeExclusive(r => r.Price, _lowerPrice, _upperPrice).Expression;
+    public Expression WhereInRangeExcludeBoth_Decimal() =>
+        _rows.WhereInRangeExcludeBoth(r => r.Price, _lowerPrice, _upperPrice).Expression;
 
 
 
     /// <summary>A nullable value-type key: lifted comparisons.</summary>
     [Benchmark]
-    public Expression WhereInRangeInclusive_NullableDecimal() =>
-        _rows.WhereInRangeInclusive(r => r.Discount, _lowerPrice, _upperPrice).Expression;
+    public Expression WhereInRangeIncludeBoth_NullableDecimal() =>
+        _rows.WhereInRangeIncludeBoth(r => r.Discount, _lowerPrice, _upperPrice).Expression;
 
 
 
     /// <summary>A string key: a null check and <c>string.CompareTo</c>.</summary>
     [Benchmark]
-    public Expression WhereInRangeInclusive_String() =>
-        _rows.WhereInRangeInclusive(r => r.Name, "d", "r").Expression;
+    public Expression WhereInRangeIncludeBoth_String() =>
+        _rows.WhereInRangeIncludeBoth(r => r.Name, "d", "r").Expression;
 
 
 
     /// <summary>A key without operators: a null check and <c>IComparable&lt;T&gt;.CompareTo</c>.</summary>
     [Benchmark]
-    public Expression WhereInRangeInclusive_InterfaceCompared() =>
-        _rows.WhereInRangeInclusive(r => r.Tier, _lowerTier, _upperTier).Expression;
+    public Expression WhereInRangeIncludeBoth_InterfaceCompared() =>
+        _rows.WhereInRangeIncludeBoth(r => r.Tier, _lowerTier, _upperTier).Expression;
 }

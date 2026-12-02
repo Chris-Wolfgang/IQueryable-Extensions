@@ -10,7 +10,7 @@ namespace Wolfgang.Extensions.IQueryable;
 /// Range filters for <see cref="IQueryable{T}"/> that a LINQ provider such as Entity Framework
 /// Core can translate to a server-side comparison. <c>WhereInRange</c> takes a
 /// <see cref="RangeBounds"/> value that says which bounds are included;
-/// <c>WhereInRangeExclusive</c> and <c>WhereInRangeInclusive</c> are shorthands for the two
+/// <c>WhereInRangeExcludeBoth</c> and <c>WhereInRangeIncludeBoth</c> are shorthands for the two
 /// symmetric cases. They are the queryable counterparts of <c>IsBetween</c> and
 /// <c>IsInRange</c> from <c>Wolfgang.Extensions.IComparable</c>, which are opaque method calls to
 /// a provider and force client-side evaluation.
@@ -91,9 +91,9 @@ public static class QueryableRangeExtensions
     /// <param name="lowerBound">The lower bound.</param>
     /// <param name="upperBound">The upper bound.</param>
     /// <param name="bounds">
-    /// Which bounds the range excludes: <see cref="RangeBounds.Inclusive"/> (neither),
+    /// Which bounds the range excludes: <see cref="RangeBounds.IncludeBoth"/> (neither),
     /// <see cref="RangeBounds.ExcludeLower"/>, <see cref="RangeBounds.ExcludeUpper"/> or
-    /// <see cref="RangeBounds.Exclusive"/> (both).
+    /// <see cref="RangeBounds.ExcludeBoth"/> (both).
     /// </param>
     /// <returns>
     /// A query that keeps the elements whose key is at or above <paramref name="lowerBound"/>
@@ -175,9 +175,9 @@ public static class QueryableRangeExtensions
     /// <param name="lowerBound">The lower bound.</param>
     /// <param name="upperBound">The upper bound.</param>
     /// <param name="bounds">
-    /// Which bounds the range excludes: <see cref="RangeBounds.Inclusive"/> (neither),
+    /// Which bounds the range excludes: <see cref="RangeBounds.IncludeBoth"/> (neither),
     /// <see cref="RangeBounds.ExcludeLower"/>, <see cref="RangeBounds.ExcludeUpper"/> or
-    /// <see cref="RangeBounds.Exclusive"/> (both).
+    /// <see cref="RangeBounds.ExcludeBoth"/> (both).
     /// </param>
     /// <returns>
     /// A query that keeps the elements whose key has a value at or above
@@ -238,7 +238,7 @@ public static class QueryableRangeExtensions
     /// Filters <paramref name="source"/> to the elements whose key is strictly between
     /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>: the server-side
     /// equivalent of <c>IsBetween</c>. Shorthand for <c>WhereInRange</c> with
-    /// <see cref="RangeBounds.Exclusive"/>.
+    /// <see cref="RangeBounds.ExcludeBoth"/>.
     /// </summary>
     /// <typeparam name="TSource">The element type.</typeparam>
     /// <typeparam name="TKey">The type of the key being compared.</typeparam>
@@ -258,21 +258,21 @@ public static class QueryableRangeExtensions
     ///
     /// var prices = new[] { 5m, 10m, 50m, 100m, 150m }.AsQueryable();
     ///
-    /// var midRange = prices.WhereInRangeExclusive(p =&gt; p, 10m, 100m);   // 50
+    /// var midRange = prices.WhereInRangeExcludeBoth(p =&gt; p, 10m, 100m);   // 50
     ///
     /// // On an EF Core query the same call is evaluated by the database:
-    /// //   db.Products.WhereInRangeExclusive(p =&gt; p.Price, 10m, 100m)
+    /// //   db.Products.WhereInRangeExcludeBoth(p =&gt; p.Price, 10m, 100m)
     /// //   WHERE Price &gt; @lowerBound AND Price &lt; @upperBound
     /// </code>
     /// </example>
-    public static IQueryable<TSource> WhereInRangeExclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    public static IQueryable<TSource> WhereInRangeExcludeBoth<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         this IQueryable<TSource> source,
         Expression<Func<TSource, TKey?>> keySelector,
         TKey lowerBound,
         TKey upperBound
     ) where TKey : IComparable<TKey>
-        => source.WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Exclusive);
+        => source.WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.ExcludeBoth);
 
 
 
@@ -280,7 +280,7 @@ public static class QueryableRangeExtensions
     /// Filters <paramref name="source"/> to the elements whose nullable key has a value strictly between
     /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>. An element whose key
     /// is <see langword="null"/> is not kept. Shorthand for <c>WhereInRange</c> with
-    /// <see cref="RangeBounds.Exclusive"/>.
+    /// <see cref="RangeBounds.ExcludeBoth"/>.
     /// </summary>
     /// <typeparam name="TSource">The element type.</typeparam>
     /// <typeparam name="TKey">The value type of the nullable key being compared.</typeparam>
@@ -299,21 +299,21 @@ public static class QueryableRangeExtensions
     ///
     /// var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m }.AsQueryable();
     ///
-    /// var kept = discounts.WhereInRangeExclusive(d =&gt; d, 10m, 100m);   // 50
+    /// var kept = discounts.WhereInRangeExcludeBoth(d =&gt; d, 10m, 100m);   // 50
     ///
     /// // On an EF Core query the same call is evaluated by the database:
-    /// //   db.Orders.WhereInRangeExclusive(o =&gt; o.Discount, 10m, 100m)
+    /// //   db.Orders.WhereInRangeExcludeBoth(o =&gt; o.Discount, 10m, 100m)
     /// //   WHERE Discount &gt; @lowerBound AND Discount &lt; @upperBound
     /// </code>
     /// </example>
-    public static IQueryable<TSource> WhereInRangeExclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    public static IQueryable<TSource> WhereInRangeExcludeBoth<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         this IQueryable<TSource> source,
         Expression<Func<TSource, TKey?>> keySelector,
         TKey lowerBound,
         TKey upperBound
     ) where TKey : struct, IComparable<TKey>
-        => source.WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Exclusive);
+        => source.WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.ExcludeBoth);
 
 
 
@@ -321,7 +321,7 @@ public static class QueryableRangeExtensions
     /// Filters <paramref name="source"/> to the elements whose key is within
     /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>, both inclusive: the
     /// server-side equivalent of <c>IsInRange</c>. Shorthand for <c>WhereInRange</c> with
-    /// <see cref="RangeBounds.Inclusive"/>.
+    /// <see cref="RangeBounds.IncludeBoth"/>.
     /// </summary>
     /// <typeparam name="TSource">The element type.</typeparam>
     /// <typeparam name="TKey">The type of the key being compared.</typeparam>
@@ -342,21 +342,21 @@ public static class QueryableRangeExtensions
     ///
     /// var orderDates = new[] { new DateTime(2026, 3, 31), new DateTime(2026, 4, 1), new DateTime(2026, 6, 30) }.AsQueryable();
     ///
-    /// var q2 = orderDates.WhereInRangeInclusive(d =&gt; d, new DateTime(2026, 4, 1), new DateTime(2026, 6, 30));   // Apr 1, Jun 30
+    /// var q2 = orderDates.WhereInRangeIncludeBoth(d =&gt; d, new DateTime(2026, 4, 1), new DateTime(2026, 6, 30));   // Apr 1, Jun 30
     ///
     /// // On an EF Core query the same call is evaluated by the database:
-    /// //   db.Orders.WhereInRangeInclusive(o =&gt; o.OrderDate, start, end)
+    /// //   db.Orders.WhereInRangeIncludeBoth(o =&gt; o.OrderDate, start, end)
     /// //   WHERE OrderDate &gt;= @lowerBound AND OrderDate &lt;= @upperBound
     /// </code>
     /// </example>
-    public static IQueryable<TSource> WhereInRangeInclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    public static IQueryable<TSource> WhereInRangeIncludeBoth<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         this IQueryable<TSource> source,
         Expression<Func<TSource, TKey?>> keySelector,
         TKey lowerBound,
         TKey upperBound
     ) where TKey : IComparable<TKey>
-        => source.WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Inclusive);
+        => source.WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.IncludeBoth);
 
 
 
@@ -364,7 +364,7 @@ public static class QueryableRangeExtensions
     /// Filters <paramref name="source"/> to the elements whose nullable key has a value within
     /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>, both inclusive. An element whose key
     /// is <see langword="null"/> is not kept. Shorthand for <c>WhereInRange</c> with
-    /// <see cref="RangeBounds.Inclusive"/>.
+    /// <see cref="RangeBounds.IncludeBoth"/>.
     /// </summary>
     /// <typeparam name="TSource">The element type.</typeparam>
     /// <typeparam name="TKey">The value type of the nullable key being compared.</typeparam>
@@ -383,21 +383,21 @@ public static class QueryableRangeExtensions
     ///
     /// var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m }.AsQueryable();
     ///
-    /// var kept = discounts.WhereInRangeInclusive(d =&gt; d, 10m, 100m);   // 10, 50, 100
+    /// var kept = discounts.WhereInRangeIncludeBoth(d =&gt; d, 10m, 100m);   // 10, 50, 100
     ///
     /// // On an EF Core query the same call is evaluated by the database:
-    /// //   db.Orders.WhereInRangeInclusive(o =&gt; o.Discount, 10m, 100m)
+    /// //   db.Orders.WhereInRangeIncludeBoth(o =&gt; o.Discount, 10m, 100m)
     /// //   WHERE Discount &gt;= @lowerBound AND Discount &lt;= @upperBound
     /// </code>
     /// </example>
-    public static IQueryable<TSource> WhereInRangeInclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    public static IQueryable<TSource> WhereInRangeIncludeBoth<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         this IQueryable<TSource> source,
         Expression<Func<TSource, TKey?>> keySelector,
         TKey lowerBound,
         TKey upperBound
     ) where TKey : struct, IComparable<TKey>
-        => source.WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Inclusive);
+        => source.WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.IncludeBoth);
 
 
 
@@ -453,13 +453,13 @@ public static class QueryableRangeExtensions
     {
         // The defined values are exactly 0 to 3: every combination of the two flags is a valid
         // range, and anything outside that (a higher bit, or a negative value) is not.
-        if (bounds < RangeBounds.Inclusive || bounds > RangeBounds.Exclusive)
+        if (bounds < RangeBounds.IncludeBoth || bounds > RangeBounds.ExcludeBoth)
         {
             throw new ArgumentOutOfRangeException
             (
                 nameof(bounds),
                 bounds,
-                "Must be RangeBounds.Inclusive, ExcludeLower, ExcludeUpper or Exclusive."
+                "Must be RangeBounds.IncludeBoth, ExcludeLower, ExcludeUpper or ExcludeBoth."
             );
         }
     }

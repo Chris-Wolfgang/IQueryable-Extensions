@@ -6,7 +6,7 @@ using FsCheck.Fluent;
 namespace Wolfgang.Extensions.IQueryable.Tests.Fuzz;
 
 /// <summary>
-/// Property-based tests for <c>WhereInRangeExclusive</c> / <c>WhereInRangeInclusive</c>. Each property runs the
+/// Property-based tests for <c>WhereInRangeExcludeBoth</c> / <c>WhereInRangeIncludeBoth</c>. Each property runs the
 /// filter over LINQ-to-Objects and checks it against a reference written with plain
 /// <c>CompareTo</c> (the calls <c>IsBetween</c> / <c>IsInRange</c> of
 /// <c>Wolfgang.Extensions.IComparable</c> make), so any added or lost semantic shows up as a
@@ -15,57 +15,57 @@ namespace Wolfgang.Extensions.IQueryable.Tests.Fuzz;
 public class QueryableRangeProperties
 {
     [FuzzProperty]
-    public Property WhereInRangeExclusive_on_int_matches_CompareTo() =>
+    public Property WhereInRangeExcludeBoth_on_int_matches_CompareTo() =>
         Prop.ForAll<NonEmptyArray<int>, int, int>((values, lower, upper) =>
             values.Get
                 .AsQueryable()
-                .WhereInRangeExclusive(x => x, lower, upper)
+                .WhereInRangeExcludeBoth(x => x, lower, upper)
                 .SequenceEqual(values.Get.Where(x => IsBetween(x, lower, upper))));
 
 
 
     [FuzzProperty]
-    public Property WhereInRangeInclusive_on_int_matches_CompareTo() =>
+    public Property WhereInRangeIncludeBoth_on_int_matches_CompareTo() =>
         Prop.ForAll<NonEmptyArray<int>, int, int>((values, lower, upper) =>
             values.Get
                 .AsQueryable()
-                .WhereInRangeInclusive(x => x, lower, upper)
+                .WhereInRangeIncludeBoth(x => x, lower, upper)
                 .SequenceEqual(values.Get.Where(x => IsInRange(x, lower, upper))));
 
 
 
     [FuzzProperty]
-    public Property WhereInRangeExclusive_on_decimal_matches_CompareTo() =>
+    public Property WhereInRangeExcludeBoth_on_decimal_matches_CompareTo() =>
         Prop.ForAll<NonEmptyArray<decimal>, decimal, decimal>((values, lower, upper) =>
             values.Get
                 .AsQueryable()
-                .WhereInRangeExclusive(x => x, lower, upper)
+                .WhereInRangeExcludeBoth(x => x, lower, upper)
                 .SequenceEqual(values.Get.Where(x => IsBetween(x, lower, upper))));
 
 
 
     [FuzzProperty]
-    public Property WhereInRangeInclusive_on_DateTime_matches_CompareTo() =>
+    public Property WhereInRangeIncludeBoth_on_DateTime_matches_CompareTo() =>
         Prop.ForAll<NonEmptyArray<DateTime>, DateTime, DateTime>((values, lower, upper) =>
             values.Get
                 .AsQueryable()
-                .WhereInRangeInclusive(x => x, lower, upper)
+                .WhereInRangeIncludeBoth(x => x, lower, upper)
                 .SequenceEqual(values.Get.Where(x => IsInRange(x, lower, upper))));
 
 
 
     [FuzzProperty]
-    public Property WhereInRangeInclusive_on_nullable_int_matches_CompareTo_and_drops_nulls() =>
+    public Property WhereInRangeIncludeBoth_on_nullable_int_matches_CompareTo_and_drops_nulls() =>
         Prop.ForAll<NonEmptyArray<int?>, int, int>((values, lower, upper) =>
             values.Get
                 .AsQueryable()
-                .WhereInRangeInclusive(x => x, lower, upper)
+                .WhereInRangeIncludeBoth(x => x, lower, upper)
                 .SequenceEqual(values.Get.Where(x => x.HasValue && IsInRange(x.Value, lower, upper))));
 
 
 
     [FuzzProperty]
-    public Property WhereInRangeExclusive_on_string_matches_CompareTo() =>
+    public Property WhereInRangeExcludeBoth_on_string_matches_CompareTo() =>
         Prop.ForAll<NonEmptyArray<NonNull<string>>, NonNull<string>, NonNull<string>>((values, lower, upper) =>
         {
             var strings = values.Get
@@ -74,14 +74,14 @@ public class QueryableRangeProperties
 
             return strings
                 .AsQueryable()
-                .WhereInRangeExclusive(s => s, lower.Get, upper.Get)
+                .WhereInRangeExcludeBoth(s => s, lower.Get, upper.Get)
                 .SequenceEqual(strings.Where(s => IsBetween(s, lower.Get, upper.Get)));
         });
 
 
 
     [FuzzProperty]
-    public Property WhereInRangeInclusive_on_string_matches_CompareTo() =>
+    public Property WhereInRangeIncludeBoth_on_string_matches_CompareTo() =>
         Prop.ForAll<NonEmptyArray<NonNull<string>>, NonNull<string>, NonNull<string>>((values, lower, upper) =>
         {
             var strings = values.Get
@@ -90,18 +90,18 @@ public class QueryableRangeProperties
 
             return strings
                 .AsQueryable()
-                .WhereInRangeInclusive(s => s, lower.Get, upper.Get)
+                .WhereInRangeIncludeBoth(s => s, lower.Get, upper.Get)
                 .SequenceEqual(strings.Where(s => IsInRange(s, lower.Get, upper.Get)));
         });
 
 
 
     [FuzzProperty]
-    public Property WhereInRangeInclusive_on_string_with_nulls_matches_CompareTo_and_drops_nulls() =>
+    public Property WhereInRangeIncludeBoth_on_string_with_nulls_matches_CompareTo_and_drops_nulls() =>
         Prop.ForAll<NonEmptyArray<string?>, NonNull<string>, NonNull<string>>((values, lower, upper) =>
             values.Get
                 .AsQueryable()
-                .WhereInRangeInclusive(s => s, lower.Get, upper.Get)
+                .WhereInRangeIncludeBoth(s => s, lower.Get, upper.Get)
                 .SequenceEqual(values.Get.Where(s => s is not null && IsInRange(s, lower.Get, upper.Get))));
 
 
@@ -109,7 +109,7 @@ public class QueryableRangeProperties
     [FuzzProperty]
     public Property WhereInRange_on_int_matches_CompareTo_for_every_RangeBounds() =>
         Prop.ForAll<NonEmptyArray<int>, int, int>((values, lower, upper) =>
-            new[] { RangeBounds.Exclusive, RangeBounds.ExcludeUpper, RangeBounds.ExcludeLower, RangeBounds.Inclusive }
+            new[] { RangeBounds.ExcludeBoth, RangeBounds.ExcludeUpper, RangeBounds.ExcludeLower, RangeBounds.IncludeBoth }
                 .All(bounds => values.Get
                     .AsQueryable()
                     .WhereInRange(x => x, lower, upper, bounds)

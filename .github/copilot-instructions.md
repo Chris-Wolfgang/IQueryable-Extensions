@@ -2,7 +2,7 @@
 
 ## Repository Summary
 
-**Wolfgang.Extensions.IQueryable** is a small .NET library of range filters for `IQueryable<T>` (`WhereInRange` with a `RangeBounds` argument, and the shorthands `WhereInRangeExclusive` and `WhereInRangeInclusive`), in `src/Wolfgang.Extensions.IQueryable/QueryableRangeExtensions.cs`. They build range predicates as expression trees so LINQ providers such as EF Core evaluate them in SQL. The repository was generated from `Chris-Wolfgang/repo-template`; the workflows, scripts and analyzer configuration described below come from that template.
+**Wolfgang.Extensions.IQueryable** is a small .NET library of range filters for `IQueryable<T>` (`WhereInRange` with a `RangeBounds` argument, and the shorthands `WhereInRangeExcludeBoth` and `WhereInRangeIncludeBoth`), in `src/Wolfgang.Extensions.IQueryable/QueryableRangeExtensions.cs`. They build range predicates as expression trees so LINQ providers such as EF Core evaluate them in SQL. The repository was generated from `Chris-Wolfgang/repo-template`; the workflows, scripts and analyzer configuration described below come from that template.
 
 **Repository Type**: Library, published to NuGet as `Wolfgang.Extensions.IQueryable`
 **Target Frameworks (src)**: `net462;netstandard2.0;net8.0;net10.0;net11.0` (trim- and Native-AOT-compatible on net8.0+)
