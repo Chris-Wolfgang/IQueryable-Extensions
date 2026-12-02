@@ -190,7 +190,7 @@ public sealed class QueryableRangeEfCoreTranslationTests
         await using var context = await CreateSeededContextAsync();
 
         var names = await context.Products
-            .WhereInRangeInclusive(p => p.Code!, "a", "c")
+            .WhereInRangeInclusive(p => p.Code, "a", "c")
             .OrderBy(p => p.Id)
             .Select(p => p.Name)
             .ToArrayAsync();
@@ -206,7 +206,7 @@ public sealed class QueryableRangeEfCoreTranslationTests
         await using var context = await CreateSeededContextAsync();
 
         var sql = context.Products
-            .WhereInRangeExclusive(p => p.Code!, "a", "c")
+            .WhereInRangeExclusive(p => p.Code, "a", "c")
             .ToQueryString();
 
         Assert.Matches
