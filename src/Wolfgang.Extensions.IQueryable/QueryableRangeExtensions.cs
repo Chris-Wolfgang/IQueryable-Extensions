@@ -8,9 +8,12 @@ namespace Wolfgang.Extensions.IQueryable;
 
 /// <summary>
 /// Range filters for <see cref="IQueryable{T}"/> that a LINQ provider such as Entity Framework
-/// Core can translate to a server-side comparison. They are the queryable
-/// counterparts of <c>IsBetween</c> and <c>IsInRange</c> from <c>Wolfgang.Extensions.IComparable</c>,
-/// which are opaque method calls to a provider and force client-side evaluation.
+/// Core can translate to a server-side comparison. <c>WhereInRange</c> takes a
+/// <see cref="RangeBounds"/> value that says which bounds are included;
+/// <c>WhereInRangeExclusive</c> and <c>WhereInRangeInclusive</c> are shorthands for the two
+/// symmetric cases. They are the queryable counterparts of <c>IsBetween</c> and
+/// <c>IsInRange</c> from <c>Wolfgang.Extensions.IComparable</c>, which are opaque method calls to
+/// a provider and force client-side evaluation.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -19,8 +22,8 @@ namespace Wolfgang.Extensions.IQueryable;
 /// filter uses it, which providers translate to <c>&gt;</c>, <c>&lt;</c>, <c>&gt;=</c> and
 /// <c>&lt;=</c>. Otherwise it uses <c>key.CompareTo(bound) &gt; 0</c> and the like. The choice
 /// is made per operator: a type that defines <c>&gt;</c> and <c>&lt;</c> but not <c>&gt;=</c>
-/// and <c>&lt;=</c> gets its operators in <c>WhereInRangeExclusive</c> and <c>CompareTo</c> in
-/// <c>WhereInRangeInclusive</c>. For <see cref="string"/> the call is
+/// and <c>&lt;=</c> gets its operators for an exclusive bound and <c>CompareTo</c> for an
+/// inclusive one. For <see cref="string"/> the call is
 /// <see cref="string.CompareTo(string)"/>, which EF Core translates to a SQL comparison. Other
 /// types without operators compare through <see cref="IComparable{T}.CompareTo"/>, which works
 /// in memory but EF Core does not translate.
@@ -77,9 +80,164 @@ public static class QueryableRangeExtensions
 
 
     /// <summary>
+    /// Filters <paramref name="source"/> to the elements whose key lies between
+    /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>, each bound included or
+    /// not as <paramref name="bounds"/> says.
+    /// </summary>
+    /// <typeparam name="TSource">The element type.</typeparam>
+    /// <typeparam name="TKey">The type of the key being compared.</typeparam>
+    /// <param name="source">The query to filter.</param>
+    /// <param name="keySelector">Selects the key to compare, for example <c>o =&gt; o.Placed</c>.</param>
+    /// <param name="lowerBound">The lower bound.</param>
+    /// <param name="upperBound">The upper bound.</param>
+    /// <param name="bounds">
+    /// Which bounds the range includes: <see cref="RangeBounds.Exclusive"/>,
+    /// <see cref="RangeBounds.IncludeLower"/>, <see cref="RangeBounds.IncludeUpper"/> or
+    /// <see cref="RangeBounds.Inclusive"/>.
+    /// </param>
+    /// <returns>
+    /// A query that keeps the elements whose key is above <paramref name="lowerBound"/> (or equal
+    /// to it, with <see cref="RangeBounds.IncludeLower"/>) and below <paramref name="upperBound"/>
+    /// (or equal to it, with <see cref="RangeBounds.IncludeUpper"/>).
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="source"/>, <paramref name="keySelector"/>, <paramref name="lowerBound"/> or
+    /// <paramref name="upperBound"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="bounds"/> is not one of the four <see cref="RangeBounds"/> values.
+    /// </exception>
+    /// <example>
+    /// <code>
+    /// using System;
+    /// using System.Linq;
+    /// using Wolfgang.Extensions.IQueryable;
+    ///
+    /// var days = new[] { new DateTime(2026, 3, 31), new DateTime(2026, 4, 1), new DateTime(2026, 7, 1) }.AsQueryable();
+    ///
+    /// // A half-open range: the start is included, the end is not.
+    /// var q2 = days.WhereInRange(d =&gt; d, new DateTime(2026, 4, 1), new DateTime(2026, 7, 1), RangeBounds.IncludeLower);   // Apr 1
+    ///
+    /// // On an EF Core query the same call is evaluated by the database:
+    /// //   db.Orders.WhereInRange(o =&gt; o.Placed, start, end, RangeBounds.IncludeLower)
+    /// //   WHERE Placed &gt;= @lowerBound AND Placed &lt; @upperBound
+    /// </code>
+    /// </example>
+    public static IQueryable<TSource> WhereInRange<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    (
+        this IQueryable<TSource> source,
+        Expression<Func<TSource, TKey?>> keySelector,
+        TKey lowerBound,
+        TKey upperBound,
+        RangeBounds bounds
+    ) where TKey : IComparable<TKey>
+    {
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+
+        if (keySelector is null)
+        {
+            throw new ArgumentNullException(nameof(keySelector));
+        }
+
+        if (lowerBound is null)
+        {
+            throw new ArgumentNullException(nameof(lowerBound));
+        }
+
+        if (upperBound is null)
+        {
+            throw new ArgumentNullException(nameof(upperBound));
+        }
+
+        ThrowIfUndefined(bounds);
+
+        return source.Where
+        (
+            BuildNonNullableRangePredicate(keySelector, lowerBound, upperBound, bounds)
+        );
+    }
+
+
+
+    /// <summary>
+    /// Filters <paramref name="source"/> to the elements whose nullable key has a value between
+    /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>, each bound included or
+    /// not as <paramref name="bounds"/> says. An element whose key is <see langword="null"/> is
+    /// not kept.
+    /// </summary>
+    /// <typeparam name="TSource">The element type.</typeparam>
+    /// <typeparam name="TKey">The value type of the nullable key being compared.</typeparam>
+    /// <param name="source">The query to filter.</param>
+    /// <param name="keySelector">Selects the nullable key to compare, for example <c>p =&gt; p.Discount</c>.</param>
+    /// <param name="lowerBound">The lower bound.</param>
+    /// <param name="upperBound">The upper bound.</param>
+    /// <param name="bounds">
+    /// Which bounds the range includes: <see cref="RangeBounds.Exclusive"/>,
+    /// <see cref="RangeBounds.IncludeLower"/>, <see cref="RangeBounds.IncludeUpper"/> or
+    /// <see cref="RangeBounds.Inclusive"/>.
+    /// </param>
+    /// <returns>
+    /// A query that keeps the elements whose key has a value above <paramref name="lowerBound"/>
+    /// (or equal to it, with <see cref="RangeBounds.IncludeLower"/>) and below
+    /// <paramref name="upperBound"/> (or equal to it, with <see cref="RangeBounds.IncludeUpper"/>).
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="source"/> or <paramref name="keySelector"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="bounds"/> is not one of the four <see cref="RangeBounds"/> values.
+    /// </exception>
+    /// <example>
+    /// <code>
+    /// using System.Linq;
+    /// using Wolfgang.Extensions.IQueryable;
+    ///
+    /// var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m }.AsQueryable();
+    ///
+    /// var kept = discounts.WhereInRange(d =&gt; d, 10m, 100m, RangeBounds.IncludeUpper);   // 50, 100
+    ///
+    /// // On an EF Core query the same call is evaluated by the database:
+    /// //   db.Orders.WhereInRange(o =&gt; o.Discount, 10m, 100m, RangeBounds.IncludeUpper)
+    /// //   WHERE Discount &gt; @lowerBound AND Discount &lt;= @upperBound
+    /// </code>
+    /// </example>
+    public static IQueryable<TSource> WhereInRange<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
+    (
+        this IQueryable<TSource> source,
+        Expression<Func<TSource, TKey?>> keySelector,
+        TKey lowerBound,
+        TKey upperBound,
+        RangeBounds bounds
+    ) where TKey : struct, IComparable<TKey>
+    {
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+
+        if (keySelector is null)
+        {
+            throw new ArgumentNullException(nameof(keySelector));
+        }
+
+        ThrowIfUndefined(bounds);
+
+        return source.Where
+        (
+            BuildNullableRangePredicate(keySelector, lowerBound, upperBound, bounds)
+        );
+    }
+
+
+
+    /// <summary>
     /// Filters <paramref name="source"/> to the elements whose key is strictly between
     /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>: the server-side
-    /// equivalent of <c>IsBetween</c>.
+    /// equivalent of <c>IsBetween</c>. Shorthand for <c>WhereInRange</c> with
+    /// <see cref="RangeBounds.Exclusive"/>.
     /// </summary>
     /// <typeparam name="TSource">The element type.</typeparam>
     /// <typeparam name="TKey">The type of the key being compared.</typeparam>
@@ -113,39 +271,15 @@ public static class QueryableRangeExtensions
         TKey lowerBound,
         TKey upperBound
     ) where TKey : IComparable<TKey>
-    {
-        if (source is null)
-        {
-            throw new ArgumentNullException(nameof(source));
-        }
-
-        if (keySelector is null)
-        {
-            throw new ArgumentNullException(nameof(keySelector));
-        }
-
-        if (lowerBound is null)
-        {
-            throw new ArgumentNullException(nameof(lowerBound));
-        }
-
-        if (upperBound is null)
-        {
-            throw new ArgumentNullException(nameof(upperBound));
-        }
-
-        return source.Where
-        (
-            BuildNonNullableRangePredicate(keySelector, lowerBound, upperBound, inclusive: false)
-        );
-    }
+        => source.WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Exclusive);
 
 
 
     /// <summary>
     /// Filters <paramref name="source"/> to the elements whose nullable key has a value strictly between
     /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>. An element whose key
-    /// is <see langword="null"/> is not kept.
+    /// is <see langword="null"/> is not kept. Shorthand for <c>WhereInRange</c> with
+    /// <see cref="RangeBounds.Exclusive"/>.
     /// </summary>
     /// <typeparam name="TSource">The element type.</typeparam>
     /// <typeparam name="TKey">The value type of the nullable key being compared.</typeparam>
@@ -178,29 +312,15 @@ public static class QueryableRangeExtensions
         TKey lowerBound,
         TKey upperBound
     ) where TKey : struct, IComparable<TKey>
-    {
-        if (source is null)
-        {
-            throw new ArgumentNullException(nameof(source));
-        }
-
-        if (keySelector is null)
-        {
-            throw new ArgumentNullException(nameof(keySelector));
-        }
-
-        return source.Where
-        (
-            BuildNullableRangePredicate(keySelector, lowerBound, upperBound, inclusive: false)
-        );
-    }
+        => source.WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Exclusive);
 
 
 
     /// <summary>
     /// Filters <paramref name="source"/> to the elements whose key is within
     /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>, both inclusive: the
-    /// server-side equivalent of <c>IsInRange</c>.
+    /// server-side equivalent of <c>IsInRange</c>. Shorthand for <c>WhereInRange</c> with
+    /// <see cref="RangeBounds.Inclusive"/>.
     /// </summary>
     /// <typeparam name="TSource">The element type.</typeparam>
     /// <typeparam name="TKey">The type of the key being compared.</typeparam>
@@ -235,39 +355,15 @@ public static class QueryableRangeExtensions
         TKey lowerBound,
         TKey upperBound
     ) where TKey : IComparable<TKey>
-    {
-        if (source is null)
-        {
-            throw new ArgumentNullException(nameof(source));
-        }
-
-        if (keySelector is null)
-        {
-            throw new ArgumentNullException(nameof(keySelector));
-        }
-
-        if (lowerBound is null)
-        {
-            throw new ArgumentNullException(nameof(lowerBound));
-        }
-
-        if (upperBound is null)
-        {
-            throw new ArgumentNullException(nameof(upperBound));
-        }
-
-        return source.Where
-        (
-            BuildNonNullableRangePredicate(keySelector, lowerBound, upperBound, inclusive: true)
-        );
-    }
+        => source.WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Inclusive);
 
 
 
     /// <summary>
     /// Filters <paramref name="source"/> to the elements whose nullable key has a value within
     /// <paramref name="lowerBound"/> and <paramref name="upperBound"/>, both inclusive. An element whose key
-    /// is <see langword="null"/> is not kept.
+    /// is <see langword="null"/> is not kept. Shorthand for <c>WhereInRange</c> with
+    /// <see cref="RangeBounds.Inclusive"/>.
     /// </summary>
     /// <typeparam name="TSource">The element type.</typeparam>
     /// <typeparam name="TKey">The value type of the nullable key being compared.</typeparam>
@@ -300,27 +396,12 @@ public static class QueryableRangeExtensions
         TKey lowerBound,
         TKey upperBound
     ) where TKey : struct, IComparable<TKey>
-    {
-        if (source is null)
-        {
-            throw new ArgumentNullException(nameof(source));
-        }
-
-        if (keySelector is null)
-        {
-            throw new ArgumentNullException(nameof(keySelector));
-        }
-
-        return source.Where
-        (
-            BuildNullableRangePredicate(keySelector, lowerBound, upperBound, inclusive: true)
-        );
-    }
+        => source.WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Inclusive);
 
 
 
     /// <summary>
-    /// Builds <c>x =&gt; lower &lt; key(x) &amp;&amp; key(x) &lt; upper</c> (or the inclusive form)
+    /// Builds <c>x =&gt; lower &lt; key(x) &amp;&amp; key(x) &lt; upper</c> (with <c>&lt;=</c> for an included bound)
     /// over the selector's own parameter, so the result is a plain predicate a provider can
     /// translate. For a reference-type key it is <c>x =&gt; key(x) != null &amp;&amp; (...)</c>.
     /// </summary>
@@ -329,7 +410,7 @@ public static class QueryableRangeExtensions
         Expression<Func<TSource, TKey?>> keySelector,
         TKey lowerBound,
         TKey upperBound,
-        bool inclusive
+        RangeBounds bounds
     ) where TKey : IComparable<TKey>
     {
         var key = keySelector.Body;
@@ -341,8 +422,8 @@ public static class QueryableRangeExtensions
         var lower = lowerAccess.Body;
         var upper = upperAccess.Body;
 
-        var aboveLower = CompareNonNullable<TKey>(key, lower, inclusive ? ExpressionType.GreaterThanOrEqual : ExpressionType.GreaterThan);
-        var belowUpper = CompareNonNullable<TKey>(key, upper, inclusive ? ExpressionType.LessThanOrEqual : ExpressionType.LessThan);
+        var aboveLower = CompareNonNullable<TKey>(key, lower, LowerComparison(bounds));
+        var belowUpper = CompareNonNullable<TKey>(key, upper, UpperComparison(bounds));
         var inRange = Expression.AndAlso(aboveLower, belowUpper);
 
         if (typeof(TKey).IsValueType)
@@ -364,6 +445,33 @@ public static class QueryableRangeExtensions
             keySelector.Parameters
         );
     }
+
+
+
+    private static void ThrowIfUndefined(RangeBounds bounds)
+    {
+        // The defined values are exactly 0 to 3: every combination of the two flags is a valid
+        // range, and anything outside that (a higher bit, or a negative value) is not.
+        if (bounds < RangeBounds.Exclusive || bounds > RangeBounds.Inclusive)
+        {
+            throw new ArgumentOutOfRangeException
+            (
+                nameof(bounds),
+                bounds,
+                "Must be RangeBounds.Exclusive, IncludeLower, IncludeUpper or Inclusive."
+            );
+        }
+    }
+
+
+
+    private static ExpressionType LowerComparison(RangeBounds bounds) =>
+        bounds.HasFlag(RangeBounds.IncludeLower) ? ExpressionType.GreaterThanOrEqual : ExpressionType.GreaterThan;
+
+
+
+    private static ExpressionType UpperComparison(RangeBounds bounds) =>
+        bounds.HasFlag(RangeBounds.IncludeUpper) ? ExpressionType.LessThanOrEqual : ExpressionType.LessThan;
 
 
 
@@ -407,7 +515,7 @@ public static class QueryableRangeExtensions
         Expression<Func<TSource, TKey?>> keySelector,
         TKey lowerBound,
         TKey upperBound,
-        bool inclusive
+        RangeBounds bounds
     ) where TKey : struct, IComparable<TKey>
     {
         var key = keySelector.Body;
@@ -419,8 +527,8 @@ public static class QueryableRangeExtensions
         var lower = lowerAccess.Body;
         var upper = upperAccess.Body;
 
-        var aboveLower = CompareNullable<TKey>(key, lower, inclusive ? ExpressionType.GreaterThanOrEqual : ExpressionType.GreaterThan);
-        var belowUpper = CompareNullable<TKey>(key, upper, inclusive ? ExpressionType.LessThanOrEqual : ExpressionType.LessThan);
+        var aboveLower = CompareNullable<TKey>(key, lower, LowerComparison(bounds));
+        var belowUpper = CompareNullable<TKey>(key, upper, UpperComparison(bounds));
 
         return Expression.Lambda<Func<TSource, bool>>
         (

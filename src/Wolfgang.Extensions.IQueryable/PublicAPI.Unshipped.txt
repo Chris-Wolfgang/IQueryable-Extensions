@@ -2,3 +2,9 @@
 Wolfgang.Extensions.IQueryable.QueryableRangeExtensions
 static Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExclusive<TSource, TKey>(this System.Linq.IQueryable<TSource>! source, System.Linq.Expressions.Expression<System.Func<TSource, TKey?>!>! keySelector, TKey lowerBound, TKey upperBound) -> System.Linq.IQueryable<TSource>!
 static Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeInclusive<TSource, TKey>(this System.Linq.IQueryable<TSource>! source, System.Linq.Expressions.Expression<System.Func<TSource, TKey?>!>! keySelector, TKey lowerBound, TKey upperBound) -> System.Linq.IQueryable<TSource>!
+Wolfgang.Extensions.IQueryable.RangeBounds
+Wolfgang.Extensions.IQueryable.RangeBounds.Exclusive = 0 -> Wolfgang.Extensions.IQueryable.RangeBounds
+Wolfgang.Extensions.IQueryable.RangeBounds.IncludeLower = 1 -> Wolfgang.Extensions.IQueryable.RangeBounds
+Wolfgang.Extensions.IQueryable.RangeBounds.IncludeUpper = 2 -> Wolfgang.Extensions.IQueryable.RangeBounds
+Wolfgang.Extensions.IQueryable.RangeBounds.Inclusive = Wolfgang.Extensions.IQueryable.RangeBounds.IncludeLower | Wolfgang.Extensions.IQueryable.RangeBounds.IncludeUpper -> Wolfgang.Extensions.IQueryable.RangeBounds
+static Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange<TSource, TKey>(this System.Linq.IQueryable<TSource>! source, System.Linq.Expressions.Expression<System.Func<TSource, TKey?>!>! keySelector, TKey lowerBound, TKey upperBound, Wolfgang.Extensions.IQueryable.RangeBounds bounds) -> System.Linq.IQueryable<TSource>!

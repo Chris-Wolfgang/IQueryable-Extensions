@@ -288,6 +288,56 @@ public class QueryableRangeExtensionsInMemoryTests
 
 
 
+    [Theory]
+    [InlineData(RangeBounds.Exclusive, new[] { 2, 3 })]
+    [InlineData(RangeBounds.IncludeLower, new[] { 1, 2, 3 })]
+    [InlineData(RangeBounds.IncludeUpper, new[] { 2, 3, 4 })]
+    [InlineData(RangeBounds.Inclusive, new[] { 1, 2, 3, 4 })]
+    public void WhereInRange_when_called_on_integers_keeps_the_bounds_the_flags_include(RangeBounds bounds, int[] expected)
+    {
+        var source = Enumerable.Range(0, 6).AsQueryable();
+
+        Assert.Equal(expected, source.WhereInRange(x => x, 1, 4, bounds).ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_called_on_date_times_with_IncludeLower_keeps_the_start_and_drops_the_end()
+    {
+        var start = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc);
+        var end = new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc);
+        var dates = new[] { start.AddTicks(-1), start, end.AddTicks(-1), end };
+
+        Assert.Equal(new[] { start, end.AddTicks(-1) }, dates.AsQueryable().WhereInRange(d => d, start, end, RangeBounds.IncludeLower).ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_is_nullable_with_IncludeUpper_keeps_the_upper_bound_and_drops_nulls()
+    {
+        var discounts = new decimal?[] { null, 10m, 50m, 100m }.AsQueryable();
+
+        Assert.Equal(new decimal?[] { 50m, 100m }, discounts.WhereInRange(d => d, 10m, 100m, RangeBounds.IncludeUpper).ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_has_no_operators_and_bounds_is_IncludeLower_keeps_the_lower_bound_only()
+    {
+        var levels = new[] { new Level(1), null, new Level(2), new Level(3) }.AsQueryable();
+
+        var values = levels
+            .WhereInRange(l => l, new Level(1), new Level(3), RangeBounds.IncludeLower)
+            .Select(l => l!.Value);
+
+        Assert.Equal(new[] { 1, 2 }, values.ToArray());
+    }
+
+
+
     // The reference the filters must agree with: the same CompareTo calls the in-memory
     // IsBetween / IsInRange of Wolfgang.Extensions.IComparable make.
     private static bool IsBetween<T>(T value, T lower, T upper) where T : IComparable<T> =>

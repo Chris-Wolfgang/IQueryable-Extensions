@@ -106,6 +106,30 @@ public class QueryableRangeProperties
 
 
 
+    [FuzzProperty]
+    public Property WhereInRange_on_int_matches_CompareTo_for_every_RangeBounds() =>
+        Prop.ForAll<NonEmptyArray<int>, int, int>((values, lower, upper) =>
+            new[] { RangeBounds.Exclusive, RangeBounds.IncludeLower, RangeBounds.IncludeUpper, RangeBounds.Inclusive }
+                .All(bounds => values.Get
+                    .AsQueryable()
+                    .WhereInRange(x => x, lower, upper, bounds)
+                    .SequenceEqual(values.Get.Where(x => IsWithin(x, lower, upper, bounds)))));
+
+
+
+    private static bool IsWithin<T>(T value, T lower, T upper, RangeBounds bounds) where T : IComparable<T>
+    {
+        var lowerComparison = value.CompareTo(lower);
+        var upperComparison = value.CompareTo(upper);
+
+        var aboveLower = bounds.HasFlag(RangeBounds.IncludeLower) ? lowerComparison >= 0 : lowerComparison > 0;
+        var belowUpper = bounds.HasFlag(RangeBounds.IncludeUpper) ? upperComparison <= 0 : upperComparison < 0;
+
+        return aboveLower && belowUpper;
+    }
+
+
+
     private static bool IsBetween<T>(T value, T lower, T upper) where T : IComparable<T> =>
         value.CompareTo(lower) > 0 && value.CompareTo(upper) < 0;
 

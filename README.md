@@ -58,10 +58,16 @@ var orders = await db.Orders
 
 | Method | Bounds | Translates to |
 |---|---|---|
-| `query.WhereInRangeExclusive(x => x.Key, lowerBound, upperBound)` | Both exclusive | `WHERE Key > @lowerBound AND Key < @upperBound` |
-| `query.WhereInRangeInclusive(x => x.Key, lowerBound, upperBound)` | Both inclusive | `WHERE Key >= @lowerBound AND Key <= @upperBound` |
+| `query.WhereInRange(x => x.Key, lowerBound, upperBound, RangeBounds.Exclusive)` | Both exclusive | `WHERE Key > @lowerBound AND Key < @upperBound` |
+| `query.WhereInRange(x => x.Key, lowerBound, upperBound, RangeBounds.IncludeLower)` | Lower inclusive, upper exclusive | `WHERE Key >= @lowerBound AND Key < @upperBound` |
+| `query.WhereInRange(x => x.Key, lowerBound, upperBound, RangeBounds.IncludeUpper)` | Lower exclusive, upper inclusive | `WHERE Key > @lowerBound AND Key <= @upperBound` |
+| `query.WhereInRange(x => x.Key, lowerBound, upperBound, RangeBounds.Inclusive)` | Both inclusive | `WHERE Key >= @lowerBound AND Key <= @upperBound` |
+| `query.WhereInRangeExclusive(x => x.Key, lowerBound, upperBound)` | Shorthand for `RangeBounds.Exclusive` | |
+| `query.WhereInRangeInclusive(x => x.Key, lowerBound, upperBound)` | Shorthand for `RangeBounds.Inclusive` | |
 
-SQL's `BETWEEN` includes both ends, so it matches `WhereInRangeInclusive`, not `WhereInRangeExclusive`. The in-memory counterparts in Wolfgang.Extensions.IComparable are `IsInRange` (inclusive) and `IsBetween` (exclusive).
+`RangeBounds` is a `[Flags]` enum: `Inclusive` is `IncludeLower | IncludeUpper`. The half-open forms suit date ranges, such as everything from the start of April up to, but not including, the start of July.
+
+SQL's `BETWEEN` includes both ends, so it matches `RangeBounds.Inclusive` / `WhereInRangeInclusive`, not the exclusive form. The in-memory counterparts in Wolfgang.Extensions.IComparable are `IsInRange` (inclusive) and `IsBetween` (exclusive).
 
 They are the `IQueryable<T>` counterparts of `IsBetween` / `IsInRange` from
 [Wolfgang.Extensions.IComparable](https://github.com/Chris-Wolfgang/IComparable-Extensions). Calling
@@ -88,8 +94,9 @@ methods build the comparison as an expression tree instead:
 ```csharp
 var prices = new[] { 5m, 10m, 50m, 100m, 150m }.AsQueryable();
 
-prices.WhereInRangeExclusive(p => p, 10m, 100m);   // 50
-prices.WhereInRangeInclusive(p => p, 10m, 100m);   // 10, 50, 100
+prices.WhereInRangeExclusive(p => p, 10m, 100m);                         // 50
+prices.WhereInRangeInclusive(p => p, 10m, 100m);                         // 10, 50, 100
+prices.WhereInRange(p => p, 10m, 100m, RangeBounds.IncludeLower);        // 10, 50
 ```
 
 ---

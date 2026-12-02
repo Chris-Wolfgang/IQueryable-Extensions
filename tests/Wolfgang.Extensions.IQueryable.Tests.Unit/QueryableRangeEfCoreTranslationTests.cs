@@ -238,6 +238,40 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
+    public async Task WhereInRange_when_bounds_is_IncludeLower_translates_to_a_half_open_comparison()
+    {
+        await using var context = await CreateSeededContextAsync();
+
+        var sql = context.Products
+            .WhereInRange(p => p.Quantity, 10, 100, RangeBounds.IncludeLower)
+            .ToQueryString();
+
+        Assert.Matches
+        (
+            @"WHERE ""p""\.""Quantity"" >= @\w+ AND ""p""\.""Quantity"" < @\w+",
+            sql
+        );
+    }
+
+
+
+    [Fact]
+    public async Task WhereInRange_when_bounds_is_IncludeUpper_is_evaluated_by_the_database()
+    {
+        await using var context = await CreateSeededContextAsync();
+
+        var names = await context.Products
+            .WhereInRange(p => p.Quantity, 10, 100, RangeBounds.IncludeUpper)
+            .OrderBy(p => p.Id)
+            .Select(p => p.Name)
+            .ToArrayAsync();
+
+        Assert.Equal(new[] { "lamp", "stapler" }, names);
+    }
+
+
+
+    [Fact]
     public async Task WhereInRangeInclusive_when_key_is_Guid_translates_to_parameterized_comparisons()
     {
         // Guid has comparison operators from .NET 7, so every slot this file compiles for uses them.
