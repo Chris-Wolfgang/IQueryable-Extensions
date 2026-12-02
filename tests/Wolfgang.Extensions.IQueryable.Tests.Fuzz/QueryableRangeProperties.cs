@@ -101,7 +101,7 @@ public class QueryableRangeProperties
         Prop.ForAll<NonEmptyArray<string?>, NonNull<string>, NonNull<string>>((values, lower, upper) =>
             values.Get
                 .AsQueryable()
-                .WhereInRangeInclusive(s => s!, lower.Get, upper.Get)
+                .WhereInRangeInclusive(s => s, lower.Get, upper.Get)
                 .SequenceEqual(values.Get.Where(s => s is not null && IsInRange(s, lower.Get, upper.Get))));
 
 

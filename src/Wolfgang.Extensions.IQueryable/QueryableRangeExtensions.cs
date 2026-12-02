@@ -52,7 +52,9 @@ namespace Wolfgang.Extensions.IQueryable;
 /// <see langword="null"/> before it compares, so an in-memory query drops the element too.
 /// </para>
 /// <para>
-/// <c>TKey</c> must implement <see cref="IComparable{T}"/> of itself. A nullable value-type key
+/// <c>TKey</c> must implement <see cref="IComparable{T}"/> of itself. The key selector may return a
+/// nullable reference type (a <c>string?</c> property, say) as it is; the bounds stay non-nullable.
+/// A nullable value-type key
 /// (<c>decimal?</c>, <c>DateTime?</c>, ...) is taken by a second overload of each method, whose
 /// bounds are not nullable; an element whose key is <see langword="null"/> is never kept, in
 /// memory or in the database. Enums implement only the non-generic <see cref="IComparable"/>,
@@ -99,7 +101,7 @@ public static class QueryableRangeExtensions
     public static IQueryable<TSource> WhereInRangeExclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         this IQueryable<TSource> source,
-        Expression<Func<TSource, TKey>> keySelector,
+        Expression<Func<TSource, TKey?>> keySelector,
         TKey lowerBound,
         TKey upperBound
     ) where TKey : IComparable<TKey>
@@ -221,7 +223,7 @@ public static class QueryableRangeExtensions
     public static IQueryable<TSource> WhereInRangeInclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
         this IQueryable<TSource> source,
-        Expression<Func<TSource, TKey>> keySelector,
+        Expression<Func<TSource, TKey?>> keySelector,
         TKey lowerBound,
         TKey upperBound
     ) where TKey : IComparable<TKey>
@@ -316,7 +318,7 @@ public static class QueryableRangeExtensions
     /// </summary>
     private static Expression<Func<TSource, bool>> BuildNonNullableRangePredicate<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
     (
-        Expression<Func<TSource, TKey>> keySelector,
+        Expression<Func<TSource, TKey?>> keySelector,
         TKey lowerBound,
         TKey upperBound,
         bool inclusive

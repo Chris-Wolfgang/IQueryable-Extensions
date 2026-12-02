@@ -212,7 +212,7 @@ public class QueryableRangeExtensionsInMemoryTests
     {
         var names = new[] { "apple", null, "mango", "zebra" }.AsQueryable();
 
-        var kept = names.WhereInRangeExclusive(n => n!, "b", "y");
+        var kept = names.WhereInRangeExclusive(n => n, "b", "y");
 
         Assert.Equal(new[] { "mango" }, kept.ToArray());
     }
@@ -224,7 +224,7 @@ public class QueryableRangeExtensionsInMemoryTests
     {
         var names = new[] { "apple", null, "mango", "zebra" }.AsQueryable();
 
-        var kept = names.WhereInRangeInclusive(n => n!, "apple", "mango");
+        var kept = names.WhereInRangeInclusive(n => n, "apple", "mango");
 
         Assert.Equal(new[] { "apple", "mango" }, kept.ToArray());
     }
@@ -237,7 +237,7 @@ public class QueryableRangeExtensionsInMemoryTests
         var levels = new[] { new Level(1), null, new Level(2), new Level(5) }.AsQueryable();
 
         var values = levels
-            .WhereInRangeInclusive(l => l!, new Level(1), new Level(2))
+            .WhereInRangeInclusive(l => l, new Level(1), new Level(2))
             .Select(l => l!.Value);
 
         Assert.Equal(new[] { 1, 2 }, values.ToArray());
@@ -252,7 +252,7 @@ public class QueryableRangeExtensionsInMemoryTests
         var grades = new[] { new Grade(1), null, new Grade(2), new Grade(5) }.AsQueryable();
 
         var values = grades
-            .WhereInRangeExclusive(g => g!, new Grade(1), new Grade(5))
+            .WhereInRangeExclusive(g => g, new Grade(1), new Grade(5))
             .Select(g => g!.Value);
 
         Assert.Equal(new[] { 2 }, values.ToArray());
