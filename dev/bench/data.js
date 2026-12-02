@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796175964358,
+  "lastUpdate": 1796230095434,
   "repoUrl": "https://github.com/Chris-Wolfgang/IQueryable-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -54,6 +54,60 @@ window.BENCHMARK_DATA = {
             "value": 1493.3832206726074,
             "unit": "ns",
             "range": "± 4.6955203838888755"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8c352b17d944a133149b2329cdefa151ad22c93d",
+          "message": "feat: add WhereInRange with a RangeBounds argument for half-open ranges (#76)\n\n* feat: add WhereInRange with a RangeBounds argument for half-open ranges\n\nRangeBounds is a [Flags] enum: Exclusive, IncludeLower, IncludeUpper,\nand Inclusive = IncludeLower | IncludeUpper. WhereInRange takes it as\na required argument (plain and nullable value-type overloads) and\nthrows ArgumentOutOfRangeException for any other value.\nWhereInRangeExclusive and WhereInRangeInclusive are now one-line\nshorthands for it. Implements the design recorded in ADR 0003 (#73).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* feat: flip RangeBounds so its flags exclude a bound and zero is Inclusive\n\nInclusive = 0, ExcludeLower = 1, ExcludeUpper = 2,\nExclusive = ExcludeLower | ExcludeUpper. default(RangeBounds) is the\nvalue an unset field or a missing deserialized property holds, and it\nnow keeps both endpoints, as SQL BETWEEN does, instead of silently\ndropping them. The predicates for each shape are unchanged; only the\nnames and values move (IncludeLower is now ExcludeUpper, IncludeUpper\nis now ExcludeLower). Review of #76; ADR 0003 updated in #73.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-02T11:46:49-05:00",
+          "tree_id": "3e8b962ebf5a5e17487b2d63c1f08d4e4f7e2142",
+          "url": "https://github.com/Chris-Wolfgang/IQueryable-Extensions/commit/8c352b17d944a133149b2329cdefa151ad22c93d"
+        },
+        "date": 1796230095088,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.Manual_Where_Decimal",
+            "value": 2287.957504272461,
+            "unit": "ns",
+            "range": "± 6.619223357812949"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeExclusive_Decimal",
+            "value": 2714.444407145182,
+            "unit": "ns",
+            "range": "± 39.14577883604684"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeInclusive_NullableDecimal",
+            "value": 5109.915944417317,
+            "unit": "ns",
+            "range": "± 37.134007016022395"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeInclusive_String",
+            "value": 2783.580032348633,
+            "unit": "ns",
+            "range": "± 46.227159950662276"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeInclusive_InterfaceCompared",
+            "value": 2923.9700063069663,
+            "unit": "ns",
+            "range": "± 11.882779132837369"
           }
         ]
       }
