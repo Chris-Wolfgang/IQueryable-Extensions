@@ -133,6 +133,25 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
+    public async Task WhereInRangeInclusive_when_translated_names_the_parameters_after_the_bounds()
+    {
+        // @__lowerBound_0 / @__upperBound_1 up to EF Core 9, @lowerBound / @upperBound from EF Core 10.
+        await using var context = await CreateSeededContextAsync();
+
+        var sql = context.Products
+            .WhereInRangeInclusive(p => p.Quantity, 10, 100)
+            .ToQueryString();
+
+        Assert.Matches
+        (
+            @"WHERE ""p""\.""Quantity"" >= @(__)?lowerBound\w* AND ""p""\.""Quantity"" <= @(__)?upperBound\w*",
+            sql
+        );
+    }
+
+
+
+    [Fact]
     public async Task WhereInRangeExclusive_when_key_is_string_translates_to_parameterized_comparisons()
     {
         await using var context = await CreateSeededContextAsync();

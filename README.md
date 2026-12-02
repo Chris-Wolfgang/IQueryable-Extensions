@@ -46,7 +46,7 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 using Wolfgang.Extensions.IQueryable;
 
 // EF Core sends this to the database as
-//   WHERE "o"."Total" >= @lower AND "o"."Total" <= @upper
+//   WHERE "o"."Total" >= @lowerBound AND "o"."Total" <= @upperBound
 var orders = await db.Orders
     .WhereInRangeInclusive(o => o.Total, 100m, 500m)
     .ToListAsync();
@@ -58,8 +58,8 @@ var orders = await db.Orders
 
 | Method | Bounds | Translates to |
 |---|---|---|
-| `query.WhereInRangeExclusive(x => x.Key, lowerBound, upperBound)` | Both exclusive | `WHERE Key > @lower AND Key < @upper` |
-| `query.WhereInRangeInclusive(x => x.Key, lowerBound, upperBound)` | Both inclusive | `WHERE Key >= @lower AND Key <= @upper` |
+| `query.WhereInRangeExclusive(x => x.Key, lowerBound, upperBound)` | Both exclusive | `WHERE Key > @lowerBound AND Key < @upperBound` |
+| `query.WhereInRangeInclusive(x => x.Key, lowerBound, upperBound)` | Both inclusive | `WHERE Key >= @lowerBound AND Key <= @upperBound` |
 
 SQL's `BETWEEN` includes both ends, so it matches `WhereInRangeInclusive`, not `WhereInRangeExclusive`. The in-memory counterparts in Wolfgang.Extensions.IComparable are `IsInRange` (inclusive) and `IsBetween` (exclusive).
 
@@ -75,7 +75,7 @@ methods build the comparison as an expression tree instead:
 | `Guid` | Operators on .NET 7 and later; `IComparable<Guid>.CompareTo` on .NET Framework | Depends on the provider |
 | Any other `IComparable<T>` type (for example `bool`, or your own type without operators) | `IComparable<T>.CompareTo` | Works in memory; EF Core does not translate it |
 
-- The bounds are captured like local variables, so providers send them as query parameters, not SQL literals.
+- The bounds are captured like local variables, so providers send them as query parameters, not SQL literals. EF Core 10 names them `@lowerBound` and `@upperBound`; EF Core 8 and 9 name them `@__lowerBound_0` and `@__upperBound_1`.
 - Whether a comparison reaches the database is the provider's decision. For example, EF Core's SQLite provider does not translate comparisons on `DateTimeOffset` or `TimeSpan`.
 - Nullable value-type keys (`decimal?`, `DateTime?`, `int?`, ...) work through a second overload of each method. The bounds stay non-nullable, and an element whose key is null is never kept.
 - Enums implement only the non-generic `IComparable`, so they do not compile as keys. Cast the enum to its number.

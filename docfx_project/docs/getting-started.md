@@ -30,13 +30,13 @@ using Microsoft.EntityFrameworkCore;
 using Wolfgang.Extensions.IQueryable;
 
 // Both bounds inclusive. EF Core sends this to the database as
-//   WHERE "o"."Total" >= @lower AND "o"."Total" <= @upper
+//   WHERE "o"."Total" >= @lowerBound AND "o"."Total" <= @upperBound
 var midSizedOrders = await db.Orders
     .WhereInRangeInclusive(o => o.Total, 100m, 500m)
     .ToListAsync();
 
 // Both bounds exclusive:
-//   WHERE "o"."Placed" > @lower AND "o"."Placed" < @upper
+//   WHERE "o"."Placed" > @lowerBound AND "o"."Placed" < @upperBound
 var duringQ2 = await db.Orders
     .WhereInRangeExclusive(o => o.Placed, new DateTime(2026, 3, 31), new DateTime(2026, 7, 1))
     .ToListAsync();
@@ -49,7 +49,7 @@ var duringQ2 = await db.Orders
 
 SQL's `BETWEEN` includes both ends, so it matches `WhereInRangeInclusive`, not `WhereInRangeExclusive`.
 
-The bounds are captured the way a local variable is, so the provider sends them as query parameters and not as SQL literals.
+The bounds are captured the way a local variable is, so the provider sends them as query parameters and not as SQL literals. EF Core 10 names them `@lowerBound` and `@upperBound`; EF Core 8 and 9 name them `@__lowerBound_0` and `@__upperBound_1`.
 
 ## Which key types work
 
@@ -71,7 +71,7 @@ Whether a comparison reaches the database is the provider's decision. For exampl
 A nullable value-type key (`decimal?`, `DateTime?`, `int?`, ...) is handled by a second overload of each method. The bounds are not nullable, and a row whose key is null is never kept:
 
 ```csharp
-// WHERE "o"."Discount" >= @lower AND "o"."Discount" <= @upper
+// WHERE "o"."Discount" >= @lowerBound AND "o"."Discount" <= @upperBound
 var discounted = db.Orders.WhereInRangeInclusive(o => o.Discount, 1m, 5m);
 ```
 
