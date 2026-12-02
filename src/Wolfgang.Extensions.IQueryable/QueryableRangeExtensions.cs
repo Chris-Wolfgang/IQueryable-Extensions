@@ -32,7 +32,9 @@ namespace Wolfgang.Extensions.IQueryable;
 /// .NET Framework it compares through <c>CompareTo</c>.
 /// </para>
 /// <para>
-/// The bounds are captured as closure values, so providers send them as query parameters. If
+/// The bounds are captured as closure values, so providers send them as query parameters. EF
+/// Core names the parameters after the bounds: <c>@lowerBound</c> and <c>@upperBound</c> from
+/// EF Core 10, <c>@__lowerBound_0</c> and <c>@__upperBound_1</c> before it. If
 /// the lower bound is above the upper bound, no element matches; the bounds are not swapped.
 /// The key selector's body appears in each comparison, so an in-memory query evaluates it
 /// twice per element, and a third time for a reference-type key, whose predicate checks the
@@ -95,7 +97,7 @@ public static class QueryableRangeExtensions
     ///
     /// // On an EF Core query the same call is evaluated by the database:
     /// //   db.Products.WhereInRangeExclusive(p =&gt; p.Price, 10m, 100m)
-    /// //   WHERE Price &gt; @lower AND Price &lt; @upper
+    /// //   WHERE Price &gt; @lowerBound AND Price &lt; @upperBound
     /// </code>
     /// </example>
     public static IQueryable<TSource> WhereInRangeExclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
@@ -160,7 +162,7 @@ public static class QueryableRangeExtensions
     ///
     /// // On an EF Core query the same call is evaluated by the database:
     /// //   db.Orders.WhereInRangeExclusive(o =&gt; o.Discount, 10m, 100m)
-    /// //   WHERE Discount &gt; @lower AND Discount &lt; @upper
+    /// //   WHERE Discount &gt; @lowerBound AND Discount &lt; @upperBound
     /// </code>
     /// </example>
     public static IQueryable<TSource> WhereInRangeExclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
@@ -217,7 +219,7 @@ public static class QueryableRangeExtensions
     ///
     /// // On an EF Core query the same call is evaluated by the database:
     /// //   db.Orders.WhereInRangeInclusive(o =&gt; o.OrderDate, start, end)
-    /// //   WHERE OrderDate &gt;= @start AND OrderDate &lt;= @end
+    /// //   WHERE OrderDate &gt;= @lowerBound AND OrderDate &lt;= @upperBound
     /// </code>
     /// </example>
     public static IQueryable<TSource> WhereInRangeInclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
@@ -282,7 +284,7 @@ public static class QueryableRangeExtensions
     ///
     /// // On an EF Core query the same call is evaluated by the database:
     /// //   db.Orders.WhereInRangeInclusive(o =&gt; o.Discount, 10m, 100m)
-    /// //   WHERE Discount &gt;= @lower AND Discount &lt;= @upper
+    /// //   WHERE Discount &gt;= @lowerBound AND Discount &lt;= @upperBound
     /// </code>
     /// </example>
     public static IQueryable<TSource> WhereInRangeInclusive<TSource, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] TKey>
@@ -325,8 +327,13 @@ public static class QueryableRangeExtensions
     ) where TKey : IComparable<TKey>
     {
         var key = keySelector.Body;
-        var lower = Capture(lowerBound);
-        var upper = Capture(upperBound);
+        // A member access on a closure, exactly what the compiler emits for a captured local, so
+        // providers parameterize the bound instead of inlining it as a SQL literal. The closure
+        // members carry these parameters' names, which EF Core uses to name the SQL parameters.
+        Expression<Func<TKey>> lowerAccess = () => lowerBound;
+        Expression<Func<TKey>> upperAccess = () => upperBound;
+        var lower = lowerAccess.Body;
+        var upper = upperAccess.Body;
 
         var aboveLower = CompareNonNullable<TKey>(key, lower, inclusive ? ExpressionType.GreaterThanOrEqual : ExpressionType.GreaterThan);
         var belowUpper = CompareNonNullable<TKey>(key, upper, inclusive ? ExpressionType.LessThanOrEqual : ExpressionType.LessThan);
@@ -350,16 +357,6 @@ public static class QueryableRangeExtensions
             ),
             keySelector.Parameters
         );
-    }
-
-
-
-    // A member access on a closure, exactly what the compiler emits for a captured local, so
-    // providers parameterize the bound instead of inlining it as a SQL literal.
-    private static Expression Capture<TKey>(TKey value)
-    {
-        Expression<Func<TKey>> captured = () => value;
-        return captured.Body;
     }
 
 
@@ -408,8 +405,13 @@ public static class QueryableRangeExtensions
     ) where TKey : struct, IComparable<TKey>
     {
         var key = keySelector.Body;
-        var lower = Capture(lowerBound);
-        var upper = Capture(upperBound);
+        // A member access on a closure, exactly what the compiler emits for a captured local, so
+        // providers parameterize the bound instead of inlining it as a SQL literal. The closure
+        // members carry these parameters' names, which EF Core uses to name the SQL parameters.
+        Expression<Func<TKey>> lowerAccess = () => lowerBound;
+        Expression<Func<TKey>> upperAccess = () => upperBound;
+        var lower = lowerAccess.Body;
+        var upper = upperAccess.Body;
 
         var aboveLower = CompareNullable<TKey>(key, lower, inclusive ? ExpressionType.GreaterThanOrEqual : ExpressionType.GreaterThan);
         var belowUpper = CompareNullable<TKey>(key, upper, inclusive ? ExpressionType.LessThanOrEqual : ExpressionType.LessThan);

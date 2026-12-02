@@ -194,6 +194,35 @@ public class QueryableRangeExtensionsTests
 
 
     [Fact]
+    public void WhereInRangeExclusive_when_called_names_the_captured_bounds_lowerBound_and_upperBound()
+    {
+        // EF Core names a SQL parameter after the closure member it reads the value from.
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereInRangeExclusive(p => p.Price, 10m, 100m));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+
+        Assert.Equal("lowerBound", ((MemberExpression)lower.Right).Member.Name);
+        Assert.Equal("upperBound", ((MemberExpression)upper.Right).Member.Name);
+    }
+
+
+
+    [Fact]
+    public void WhereInRangeInclusive_when_key_is_nullable_names_the_captured_bounds_lowerBound_and_upperBound()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<decimal?>().WhereInRangeInclusive(d => d, 10m, 100m));
+
+        var lower = (BinaryExpression)((BinaryExpression)predicate.Body).Left;
+        var upper = (BinaryExpression)((BinaryExpression)predicate.Body).Right;
+
+        Assert.Equal("lowerBound", ((MemberExpression)((UnaryExpression)lower.Right).Operand).Member.Name);
+        Assert.Equal("upperBound", ((MemberExpression)((UnaryExpression)upper.Right).Operand).Member.Name);
+    }
+
+
+
+    [Fact]
     public void WhereInRangeExclusive_when_called_reuses_the_selector_parameter()
     {
         Expression<Func<Product, decimal>> selector = p => p.Price;
