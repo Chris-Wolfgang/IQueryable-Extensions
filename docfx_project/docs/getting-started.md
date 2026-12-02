@@ -38,20 +38,20 @@ var midSizedOrders = await db.Orders
 // Half-open: the first day of the quarter is included, the first day of the next is not.
 //   WHERE "o"."Placed" >= @lowerBound AND "o"."Placed" < @upperBound
 var duringQ2 = await db.Orders
-    .WhereInRange(o => o.Placed, new DateTime(2026, 4, 1), new DateTime(2026, 7, 1), RangeBounds.IncludeLower)
+    .WhereInRange(o => o.Placed, new DateTime(2026, 4, 1), new DateTime(2026, 7, 1), RangeBounds.ExcludeUpper)
     .ToListAsync();
 ```
 
 | Call | Comparison |
 |---|---|
-| `WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Exclusive)` | `lowerBound < key < upperBound` |
-| `WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.IncludeLower)` | `lowerBound <= key < upperBound` |
-| `WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.IncludeUpper)` | `lowerBound < key <= upperBound` |
 | `WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Inclusive)` | `lowerBound <= key <= upperBound` |
+| `WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.ExcludeLower)` | `lowerBound < key <= upperBound` |
+| `WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.ExcludeUpper)` | `lowerBound <= key < upperBound` |
+| `WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.Exclusive)` | `lowerBound < key < upperBound` |
 | `WhereInRangeExclusive(keySelector, lowerBound, upperBound)` | Shorthand for `RangeBounds.Exclusive` |
 | `WhereInRangeInclusive(keySelector, lowerBound, upperBound)` | Shorthand for `RangeBounds.Inclusive` |
 
-`RangeBounds` is a `[Flags]` enum, so `Inclusive` is `IncludeLower | IncludeUpper`. The argument has no default, so the call always says which bounds are included; any value other than the four throws `ArgumentOutOfRangeException`.
+`RangeBounds` is a `[Flags]` enum whose flags exclude a bound, so `Exclusive` is `ExcludeLower | ExcludeUpper` and the zero value is `Inclusive`. The argument has no default, so the call always says which bounds are excluded; any value other than the four throws `ArgumentOutOfRangeException`.
 
 SQL's `BETWEEN` includes both ends, so it matches `RangeBounds.Inclusive`, not the exclusive form.
 

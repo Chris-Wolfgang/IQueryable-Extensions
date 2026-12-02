@@ -490,8 +490,8 @@ public class QueryableRangeExtensionsTests
 
     [Theory]
     [InlineData(RangeBounds.Exclusive, ExpressionType.GreaterThan, ExpressionType.LessThan)]
-    [InlineData(RangeBounds.IncludeLower, ExpressionType.GreaterThanOrEqual, ExpressionType.LessThan)]
-    [InlineData(RangeBounds.IncludeUpper, ExpressionType.GreaterThan, ExpressionType.LessThanOrEqual)]
+    [InlineData(RangeBounds.ExcludeUpper, ExpressionType.GreaterThanOrEqual, ExpressionType.LessThan)]
+    [InlineData(RangeBounds.ExcludeLower, ExpressionType.GreaterThan, ExpressionType.LessThanOrEqual)]
     [InlineData(RangeBounds.Inclusive, ExpressionType.GreaterThanOrEqual, ExpressionType.LessThanOrEqual)]
     public void WhereInRange_when_bounds_is_given_builds_the_matching_comparisons(RangeBounds bounds, ExpressionType lower, ExpressionType upper)
     {
@@ -505,8 +505,8 @@ public class QueryableRangeExtensionsTests
 
     [Theory]
     [InlineData(RangeBounds.Exclusive, ExpressionType.GreaterThan, ExpressionType.LessThan)]
-    [InlineData(RangeBounds.IncludeLower, ExpressionType.GreaterThanOrEqual, ExpressionType.LessThan)]
-    [InlineData(RangeBounds.IncludeUpper, ExpressionType.GreaterThan, ExpressionType.LessThanOrEqual)]
+    [InlineData(RangeBounds.ExcludeUpper, ExpressionType.GreaterThanOrEqual, ExpressionType.LessThan)]
+    [InlineData(RangeBounds.ExcludeLower, ExpressionType.GreaterThan, ExpressionType.LessThanOrEqual)]
     [InlineData(RangeBounds.Inclusive, ExpressionType.GreaterThanOrEqual, ExpressionType.LessThanOrEqual)]
     public void WhereInRange_when_key_is_nullable_builds_the_matching_lifted_comparisons(RangeBounds bounds, ExpressionType lower, ExpressionType upper)
     {
@@ -519,9 +519,23 @@ public class QueryableRangeExtensionsTests
 
 
     [Fact]
-    public void WhereInRange_when_key_is_a_string_and_bounds_is_IncludeLower_compares_through_string_CompareTo()
+    public void WhereInRange_when_bounds_is_the_default_value_includes_both_bounds()
     {
-        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereInRange(p => p.Name, "d", "r", RangeBounds.IncludeLower));
+        // default(RangeBounds) is what an unset field or a missing deserialized value holds; it
+        // must keep the endpoints, as SQL BETWEEN does.
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereInRange(p => p.Price, 10m, 100m, default));
+
+        Assert.Equal(RangeBounds.Inclusive, default(RangeBounds));
+        Assert.Equal(ExpressionType.GreaterThanOrEqual, ((BinaryExpression)predicate.Body).Left.NodeType);
+        Assert.Equal(ExpressionType.LessThanOrEqual, ((BinaryExpression)predicate.Body).Right.NodeType);
+    }
+
+
+
+    [Fact]
+    public void WhereInRange_when_key_is_a_string_and_bounds_is_ExcludeUpper_compares_through_string_CompareTo()
+    {
+        var predicate = PredicateOf(new RecordingQueryable<Product>().WhereInRange(p => p.Name, "d", "r", RangeBounds.ExcludeUpper));
 
         var lower = (BinaryExpression)RangeOf(predicate).Left;
         var upper = (BinaryExpression)RangeOf(predicate).Right;
@@ -543,7 +557,7 @@ public class QueryableRangeExtensionsTests
 
         Assert.Equal("bounds", exception.ParamName);
         Assert.Equal((RangeBounds)value, exception.ActualValue);
-        Assert.StartsWith("Must be RangeBounds.Exclusive, IncludeLower, IncludeUpper or Inclusive.", exception.Message, StringComparison.Ordinal);
+        Assert.StartsWith("Must be RangeBounds.Inclusive, ExcludeLower, ExcludeUpper or Exclusive.", exception.Message, StringComparison.Ordinal);
     }
 
 

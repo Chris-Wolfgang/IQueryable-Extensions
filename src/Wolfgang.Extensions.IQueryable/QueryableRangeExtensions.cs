@@ -91,14 +91,14 @@ public static class QueryableRangeExtensions
     /// <param name="lowerBound">The lower bound.</param>
     /// <param name="upperBound">The upper bound.</param>
     /// <param name="bounds">
-    /// Which bounds the range includes: <see cref="RangeBounds.Exclusive"/>,
-    /// <see cref="RangeBounds.IncludeLower"/>, <see cref="RangeBounds.IncludeUpper"/> or
-    /// <see cref="RangeBounds.Inclusive"/>.
+    /// Which bounds the range excludes: <see cref="RangeBounds.Inclusive"/> (neither),
+    /// <see cref="RangeBounds.ExcludeLower"/>, <see cref="RangeBounds.ExcludeUpper"/> or
+    /// <see cref="RangeBounds.Exclusive"/> (both).
     /// </param>
     /// <returns>
-    /// A query that keeps the elements whose key is above <paramref name="lowerBound"/> (or equal
-    /// to it, with <see cref="RangeBounds.IncludeLower"/>) and below <paramref name="upperBound"/>
-    /// (or equal to it, with <see cref="RangeBounds.IncludeUpper"/>).
+    /// A query that keeps the elements whose key is at or above <paramref name="lowerBound"/>
+    /// (strictly above it, with <see cref="RangeBounds.ExcludeLower"/>) and at or below
+    /// <paramref name="upperBound"/> (strictly below it, with <see cref="RangeBounds.ExcludeUpper"/>).
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source"/>, <paramref name="keySelector"/>, <paramref name="lowerBound"/> or
@@ -116,10 +116,10 @@ public static class QueryableRangeExtensions
     /// var days = new[] { new DateTime(2026, 3, 31), new DateTime(2026, 4, 1), new DateTime(2026, 7, 1) }.AsQueryable();
     ///
     /// // A half-open range: the start is included, the end is not.
-    /// var q2 = days.WhereInRange(d =&gt; d, new DateTime(2026, 4, 1), new DateTime(2026, 7, 1), RangeBounds.IncludeLower);   // Apr 1
+    /// var q2 = days.WhereInRange(d =&gt; d, new DateTime(2026, 4, 1), new DateTime(2026, 7, 1), RangeBounds.ExcludeUpper);   // Apr 1
     ///
     /// // On an EF Core query the same call is evaluated by the database:
-    /// //   db.Orders.WhereInRange(o =&gt; o.Placed, start, end, RangeBounds.IncludeLower)
+    /// //   db.Orders.WhereInRange(o =&gt; o.Placed, start, end, RangeBounds.ExcludeUpper)
     /// //   WHERE Placed &gt;= @lowerBound AND Placed &lt; @upperBound
     /// </code>
     /// </example>
@@ -175,14 +175,15 @@ public static class QueryableRangeExtensions
     /// <param name="lowerBound">The lower bound.</param>
     /// <param name="upperBound">The upper bound.</param>
     /// <param name="bounds">
-    /// Which bounds the range includes: <see cref="RangeBounds.Exclusive"/>,
-    /// <see cref="RangeBounds.IncludeLower"/>, <see cref="RangeBounds.IncludeUpper"/> or
-    /// <see cref="RangeBounds.Inclusive"/>.
+    /// Which bounds the range excludes: <see cref="RangeBounds.Inclusive"/> (neither),
+    /// <see cref="RangeBounds.ExcludeLower"/>, <see cref="RangeBounds.ExcludeUpper"/> or
+    /// <see cref="RangeBounds.Exclusive"/> (both).
     /// </param>
     /// <returns>
-    /// A query that keeps the elements whose key has a value above <paramref name="lowerBound"/>
-    /// (or equal to it, with <see cref="RangeBounds.IncludeLower"/>) and below
-    /// <paramref name="upperBound"/> (or equal to it, with <see cref="RangeBounds.IncludeUpper"/>).
+    /// A query that keeps the elements whose key has a value at or above
+    /// <paramref name="lowerBound"/> (strictly above it, with <see cref="RangeBounds.ExcludeLower"/>)
+    /// and at or below <paramref name="upperBound"/> (strictly below it, with
+    /// <see cref="RangeBounds.ExcludeUpper"/>).
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source"/> or <paramref name="keySelector"/> is <see langword="null"/>.
@@ -197,10 +198,10 @@ public static class QueryableRangeExtensions
     ///
     /// var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m }.AsQueryable();
     ///
-    /// var kept = discounts.WhereInRange(d =&gt; d, 10m, 100m, RangeBounds.IncludeUpper);   // 50, 100
+    /// var kept = discounts.WhereInRange(d =&gt; d, 10m, 100m, RangeBounds.ExcludeLower);   // 50, 100
     ///
     /// // On an EF Core query the same call is evaluated by the database:
-    /// //   db.Orders.WhereInRange(o =&gt; o.Discount, 10m, 100m, RangeBounds.IncludeUpper)
+    /// //   db.Orders.WhereInRange(o =&gt; o.Discount, 10m, 100m, RangeBounds.ExcludeLower)
     /// //   WHERE Discount &gt; @lowerBound AND Discount &lt;= @upperBound
     /// </code>
     /// </example>
@@ -452,13 +453,13 @@ public static class QueryableRangeExtensions
     {
         // The defined values are exactly 0 to 3: every combination of the two flags is a valid
         // range, and anything outside that (a higher bit, or a negative value) is not.
-        if (bounds < RangeBounds.Exclusive || bounds > RangeBounds.Inclusive)
+        if (bounds < RangeBounds.Inclusive || bounds > RangeBounds.Exclusive)
         {
             throw new ArgumentOutOfRangeException
             (
                 nameof(bounds),
                 bounds,
-                "Must be RangeBounds.Exclusive, IncludeLower, IncludeUpper or Inclusive."
+                "Must be RangeBounds.Inclusive, ExcludeLower, ExcludeUpper or Exclusive."
             );
         }
     }
@@ -466,12 +467,12 @@ public static class QueryableRangeExtensions
 
 
     private static ExpressionType LowerComparison(RangeBounds bounds) =>
-        bounds.HasFlag(RangeBounds.IncludeLower) ? ExpressionType.GreaterThanOrEqual : ExpressionType.GreaterThan;
+        bounds.HasFlag(RangeBounds.ExcludeLower) ? ExpressionType.GreaterThan : ExpressionType.GreaterThanOrEqual;
 
 
 
     private static ExpressionType UpperComparison(RangeBounds bounds) =>
-        bounds.HasFlag(RangeBounds.IncludeUpper) ? ExpressionType.LessThanOrEqual : ExpressionType.LessThan;
+        bounds.HasFlag(RangeBounds.ExcludeUpper) ? ExpressionType.LessThan : ExpressionType.LessThanOrEqual;
 
 
 

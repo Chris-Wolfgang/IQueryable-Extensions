@@ -109,7 +109,7 @@ public class QueryableRangeProperties
     [FuzzProperty]
     public Property WhereInRange_on_int_matches_CompareTo_for_every_RangeBounds() =>
         Prop.ForAll<NonEmptyArray<int>, int, int>((values, lower, upper) =>
-            new[] { RangeBounds.Exclusive, RangeBounds.IncludeLower, RangeBounds.IncludeUpper, RangeBounds.Inclusive }
+            new[] { RangeBounds.Exclusive, RangeBounds.ExcludeUpper, RangeBounds.ExcludeLower, RangeBounds.Inclusive }
                 .All(bounds => values.Get
                     .AsQueryable()
                     .WhereInRange(x => x, lower, upper, bounds)
@@ -122,8 +122,8 @@ public class QueryableRangeProperties
         var lowerComparison = value.CompareTo(lower);
         var upperComparison = value.CompareTo(upper);
 
-        var aboveLower = bounds.HasFlag(RangeBounds.IncludeLower) ? lowerComparison >= 0 : lowerComparison > 0;
-        var belowUpper = bounds.HasFlag(RangeBounds.IncludeUpper) ? upperComparison <= 0 : upperComparison < 0;
+        var aboveLower = bounds.HasFlag(RangeBounds.ExcludeLower) ? lowerComparison > 0 : lowerComparison >= 0;
+        var belowUpper = bounds.HasFlag(RangeBounds.ExcludeUpper) ? upperComparison < 0 : upperComparison <= 0;
 
         return aboveLower && belowUpper;
     }

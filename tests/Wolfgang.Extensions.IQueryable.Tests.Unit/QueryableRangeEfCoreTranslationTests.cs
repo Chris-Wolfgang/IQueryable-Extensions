@@ -238,12 +238,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereInRange_when_bounds_is_IncludeLower_translates_to_a_half_open_comparison()
+    public async Task WhereInRange_when_bounds_is_ExcludeUpper_translates_to_a_half_open_comparison()
     {
         await using var context = await CreateSeededContextAsync();
 
         var sql = context.Products
-            .WhereInRange(p => p.Quantity, 10, 100, RangeBounds.IncludeLower)
+            .WhereInRange(p => p.Quantity, 10, 100, RangeBounds.ExcludeUpper)
             .ToQueryString();
 
         Assert.Matches
@@ -256,12 +256,12 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
-    public async Task WhereInRange_when_bounds_is_IncludeUpper_is_evaluated_by_the_database()
+    public async Task WhereInRange_when_bounds_is_ExcludeLower_is_evaluated_by_the_database()
     {
         await using var context = await CreateSeededContextAsync();
 
         var names = await context.Products
-            .WhereInRange(p => p.Quantity, 10, 100, RangeBounds.IncludeUpper)
+            .WhereInRange(p => p.Quantity, 10, 100, RangeBounds.ExcludeLower)
             .OrderBy(p => p.Id)
             .Select(p => p.Name)
             .ToArrayAsync();
