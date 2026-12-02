@@ -81,6 +81,11 @@
   </Folder>
   <Folder Name="/.root/docs/adr/">
     <File Path="docs/adr/0000-record-architecture-decisions.md" />
+    <File Path="docs/adr/0001-null-bounds-throw-null-keys-are-dropped.md" />
+    <File Path="docs/adr/0002-nullable-keys.md" />
+    <File Path="docs/adr/0003-method-names.md" />
+    <File Path="docs/adr/0004-how-the-comparison-is-built.md" />
+    <File Path="docs/adr/0005-key-type-constraint.md" />
     <File Path="docs/adr/index.md" />
     <File Path="docs/adr/TEMPLATE.md" />
   </Folder>
