@@ -238,6 +238,60 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
     [Fact]
+    public async Task WhereInRangeInclusive_when_key_is_Guid_translates_to_parameterized_comparisons()
+    {
+        // Guid has comparison operators from .NET 7, so every slot this file compiles for uses them.
+        await using var context = await CreateSeededContextAsync();
+
+        var sql = context.Products
+            .WhereInRangeInclusive(p => p.Token, Guid.Empty, new Guid(3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+            .ToQueryString();
+
+        Assert.Matches
+        (
+            @"WHERE ""p""\.""Token"" >= @\w+ AND ""p""\.""Token"" <= @\w+",
+            sql
+        );
+    }
+
+
+
+    [Fact]
+    public async Task WhereInRangeExclusive_when_key_is_DateOnly_is_evaluated_by_the_database()
+    {
+        await using var context = await CreateSeededContextAsync();
+
+        var names = await context.Products
+            .WhereInRangeExclusive(p => p.Day, new DateOnly(2026, 1, 1), new DateOnly(2026, 4, 1))
+            .OrderBy(p => p.Id)
+            .Select(p => p.Name)
+            .ToArrayAsync();
+
+        Assert.Equal(new[] { "lamp", "pencil" }, names);
+    }
+
+
+
+    [Fact]
+    public async Task WhereInRangeInclusive_when_key_is_DateTimeOffset_is_not_translated_by_SQLite()
+    {
+        // The comparison is a plain >= / <=; it is the SQLite provider that has no translation
+        // for DateTimeOffset. EF Core throws instead of silently evaluating on the client.
+        await using var context = await CreateSeededContextAsync();
+
+        var query = context.Products.WhereInRangeInclusive
+        (
+            p => p.Stamp,
+            new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 12, 31, 0, 0, 0, TimeSpan.Zero)
+        );
+
+        Assert.Throws<InvalidOperationException>(() => query.ToQueryString());
+    }
+
+
+
+    [Fact]
     public async Task WhereInRangeInclusive_when_key_compares_through_the_interface_is_not_translated()
     {
         // bool implements IComparable<bool> but has no comparison operators, so the predicate
@@ -275,11 +329,11 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
         context.Products.AddRange
         (
-            new Product { Id = 1, Name = "chair", Quantity = 150, Added = new DateTime(2026, 3, 31), Discontinued = true, Rating = 5 },
-            new Product { Id = 2, Name = "lamp", Quantity = 100, Added = new DateTime(2026, 4, 1), Rating = 2, Code = "b" },
-            new Product { Id = 3, Name = "pencil", Quantity = 5, Added = new DateTime(2026, 5, 15) },
-            new Product { Id = 4, Name = "ruler", Quantity = 10, Added = new DateTime(2026, 6, 30), Rating = 4, Code = "d" },
-            new Product { Id = 5, Name = "stapler", Quantity = 50, Added = new DateTime(2026, 7, 1) }
+            new Product { Id = 1, Token = new Guid(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), Day = new DateOnly(2026, 1, 1), Stamp = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Name = "chair", Quantity = 150, Added = new DateTime(2026, 3, 31), Discontinued = true, Rating = 5 },
+            new Product { Id = 2, Token = new Guid(2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), Day = new DateOnly(2026, 2, 1), Stamp = new DateTimeOffset(2026, 2, 1, 0, 0, 0, TimeSpan.Zero), Name = "lamp", Quantity = 100, Added = new DateTime(2026, 4, 1), Rating = 2, Code = "b" },
+            new Product { Id = 3, Token = new Guid(3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), Day = new DateOnly(2026, 3, 1), Stamp = new DateTimeOffset(2026, 3, 1, 0, 0, 0, TimeSpan.Zero), Name = "pencil", Quantity = 5, Added = new DateTime(2026, 5, 15) },
+            new Product { Id = 4, Token = new Guid(4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), Day = new DateOnly(2026, 4, 1), Stamp = new DateTimeOffset(2026, 4, 1, 0, 0, 0, TimeSpan.Zero), Name = "ruler", Quantity = 10, Added = new DateTime(2026, 6, 30), Rating = 4, Code = "d" },
+            new Product { Id = 5, Token = new Guid(5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), Day = new DateOnly(2026, 5, 1), Stamp = new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero), Name = "stapler", Quantity = 50, Added = new DateTime(2026, 7, 1) }
         );
 
         await context.SaveChangesAsync();
@@ -371,6 +425,18 @@ public sealed class QueryableRangeEfCoreTranslationTests
 
 
         public string? Code { get; set; }
+
+
+
+        public Guid Token { get; set; }
+
+
+
+        public DateOnly Day { get; set; }
+
+
+
+        public DateTimeOffset Stamp { get; set; }
     }
 }
 #endif
