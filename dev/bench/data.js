@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796230095434,
+  "lastUpdate": 1796262097463,
   "repoUrl": "https://github.com/Chris-Wolfgang/IQueryable-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -108,6 +108,60 @@ window.BENCHMARK_DATA = {
             "value": 2923.9700063069663,
             "unit": "ns",
             "range": "± 11.882779132837369"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2e62d43ab0cf761d094bca273cfa66dbad6e9612",
+          "message": "refactor!: rename Inclusive/Exclusive to IncludeBoth/ExcludeBoth (#78)\n\n* refactor!: rename Inclusive/Exclusive to IncludeBoth/ExcludeBoth\n\nRangeBounds.Inclusive and Exclusive become IncludeBoth and ExcludeBoth, and\nthe shorthands WhereInRangeInclusive/WhereInRangeExclusive become\nWhereInRangeIncludeBoth/WhereInRangeExcludeBoth, so every value names which\nbounds it includes or excludes and pairs with ExcludeLower/ExcludeUpper.\nValues are unchanged. Nothing has shipped, so tests, docs, changelog\nfragments and ADR 0003 are renamed in place; ADR 0003 records the\nrejected alternatives.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: re-run checks with the no-changelog label\n\nThe rename only edits the unreleased fragments, which already describe the\nfirst release with the final names, so it adds no fragment of its own.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-02T20:40:34-05:00",
+          "tree_id": "ce8a2dfb4b9997b6ddc5d62c741e838821369991",
+          "url": "https://github.com/Chris-Wolfgang/IQueryable-Extensions/commit/2e62d43ab0cf761d094bca273cfa66dbad6e9612"
+        },
+        "date": 1796262097150,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.Manual_Where_Decimal",
+            "value": 1708.9611943562825,
+            "unit": "ns",
+            "range": "± 29.81577238342873"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeExcludeBoth_Decimal",
+            "value": 1972.6912460327148,
+            "unit": "ns",
+            "range": "± 32.97904088916091"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeIncludeBoth_NullableDecimal",
+            "value": 3467.895462036133,
+            "unit": "ns",
+            "range": "± 140.18251329736248"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeIncludeBoth_String",
+            "value": 1812.9174880981445,
+            "unit": "ns",
+            "range": "± 24.830988628019398"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeIncludeBoth_InterfaceCompared",
+            "value": 2093.4206466674805,
+            "unit": "ns",
+            "range": "± 20.819822998169464"
           }
         ]
       }
