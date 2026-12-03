@@ -48,7 +48,7 @@ using Wolfgang.Extensions.IQueryable;
 // EF Core sends this to the database as
 //   WHERE "o"."Total" >= @lowerBound AND "o"."Total" <= @upperBound
 var orders = await db.Orders
-    .WhereInRangeInclusive(o => o.Total, 100m, 500m)
+    .WhereInRangeIncludeBoth(o => o.Total, 100m, 500m)
     .ToListAsync();
 ```
 
@@ -58,16 +58,16 @@ var orders = await db.Orders
 
 | Method | Bounds | Translates to |
 |---|---|---|
-| `query.WhereInRange(x => x.Key, lowerBound, upperBound, RangeBounds.Inclusive)` | Both inclusive | `WHERE Key >= @lowerBound AND Key <= @upperBound` |
+| `query.WhereInRange(x => x.Key, lowerBound, upperBound, RangeBounds.IncludeBoth)` | Both inclusive | `WHERE Key >= @lowerBound AND Key <= @upperBound` |
 | `query.WhereInRange(x => x.Key, lowerBound, upperBound, RangeBounds.ExcludeLower)` | Lower exclusive, upper inclusive | `WHERE Key > @lowerBound AND Key <= @upperBound` |
 | `query.WhereInRange(x => x.Key, lowerBound, upperBound, RangeBounds.ExcludeUpper)` | Lower inclusive, upper exclusive | `WHERE Key >= @lowerBound AND Key < @upperBound` |
-| `query.WhereInRange(x => x.Key, lowerBound, upperBound, RangeBounds.Exclusive)` | Both exclusive | `WHERE Key > @lowerBound AND Key < @upperBound` |
-| `query.WhereInRangeExclusive(x => x.Key, lowerBound, upperBound)` | Shorthand for `RangeBounds.Exclusive` | |
-| `query.WhereInRangeInclusive(x => x.Key, lowerBound, upperBound)` | Shorthand for `RangeBounds.Inclusive` | |
+| `query.WhereInRange(x => x.Key, lowerBound, upperBound, RangeBounds.ExcludeBoth)` | Both exclusive | `WHERE Key > @lowerBound AND Key < @upperBound` |
+| `query.WhereInRangeExcludeBoth(x => x.Key, lowerBound, upperBound)` | Shorthand for `RangeBounds.ExcludeBoth` | |
+| `query.WhereInRangeIncludeBoth(x => x.Key, lowerBound, upperBound)` | Shorthand for `RangeBounds.IncludeBoth` | |
 
-`RangeBounds` is a `[Flags]` enum whose flags exclude a bound: `Exclusive` is `ExcludeLower | ExcludeUpper`, and the zero value is `Inclusive`. The half-open forms suit date ranges, such as everything from the start of April up to, but not including, the start of July.
+`RangeBounds` is a `[Flags]` enum whose flags exclude a bound: `ExcludeBoth` is `ExcludeLower | ExcludeUpper`, and the zero value is `IncludeBoth`. The half-open forms suit date ranges, such as everything from the start of April up to, but not including, the start of July.
 
-SQL's `BETWEEN` includes both ends, so it matches `RangeBounds.Inclusive` / `WhereInRangeInclusive`, not the exclusive form. The in-memory counterparts in Wolfgang.Extensions.IComparable are `IsInRange` (inclusive) and `IsBetween` (exclusive).
+SQL's `BETWEEN` includes both ends, so it matches `RangeBounds.IncludeBoth` / `WhereInRangeIncludeBoth`, not the exclusive form. The in-memory counterparts in Wolfgang.Extensions.IComparable are `IsInRange` (inclusive) and `IsBetween` (exclusive).
 
 They are the `IQueryable<T>` counterparts of `IsBetween` / `IsInRange` from
 [Wolfgang.Extensions.IComparable](https://github.com/Chris-Wolfgang/IComparable-Extensions). Calling
@@ -94,8 +94,8 @@ methods build the comparison as an expression tree instead:
 ```csharp
 var prices = new[] { 5m, 10m, 50m, 100m, 150m }.AsQueryable();
 
-prices.WhereInRangeExclusive(p => p, 10m, 100m);                         // 50
-prices.WhereInRangeInclusive(p => p, 10m, 100m);                         // 10, 50, 100
+prices.WhereInRangeExcludeBoth(p => p, 10m, 100m);                         // 50
+prices.WhereInRangeIncludeBoth(p => p, 10m, 100m);                         // 10, 50, 100
 prices.WhereInRange(p => p, 10m, 100m, RangeBounds.ExcludeUpper);        // 10, 50
 ```
 

@@ -10,7 +10,7 @@ namespace Wolfgang.Extensions.IQueryable;
 /// The two flags combine into the four ways to treat a range's bounds, so every combination of
 /// them is valid. Any other value makes <c>WhereInRange</c> throw
 /// <see cref="ArgumentOutOfRangeException"/>. The zero value, which a field or deserialized
-/// property holds when nothing set it, is <see cref="Inclusive"/>: the endpoints are kept, as
+/// property holds when nothing set it, is <see cref="IncludeBoth"/>: the endpoints are kept, as
 /// SQL <c>BETWEEN</c> keeps them.
 /// </remarks>
 /// <example>
@@ -24,12 +24,12 @@ namespace Wolfgang.Extensions.IQueryable;
 (
     "Minor Code Smell",
     "S2346:Flags enumerations zero-value members should be named \"None\"",
-    Justification = "Zero means no bound is excluded, so Inclusive names the range it builds; None would read as no range at all. ADR 0003."
+    Justification = "Zero means no bound is excluded, so IncludeBoth names the range it builds; None would read as no range at all. ADR 0003."
 )]
 public enum RangeBounds
 {
     /// <summary>Both bounds are included: <c>lowerBound &lt;= key &lt;= upperBound</c>. The zero value.</summary>
-    Inclusive = 0,
+    IncludeBoth = 0,
 
     /// <summary>The lower bound is excluded: <c>lowerBound &lt; key &lt;= upperBound</c>.</summary>
     ExcludeLower = 1,
@@ -38,5 +38,5 @@ public enum RangeBounds
     ExcludeUpper = 2,
 
     /// <summary>Neither bound is included: <c>lowerBound &lt; key &lt; upperBound</c>.</summary>
-    Exclusive = ExcludeLower | ExcludeUpper,
+    ExcludeBoth = ExcludeLower | ExcludeUpper,
 }
