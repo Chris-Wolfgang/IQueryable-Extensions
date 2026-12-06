@@ -46,8 +46,10 @@ namespace Wolfgang.Extensions.IQueryable;
 /// EF Core 10, <c>@__lowerBound_0</c> and <c>@__upperBound_1</c> before it. If
 /// the lower bound is above the upper bound, no element matches; the bounds are not swapped.
 /// The key selector's body appears in each comparison, so an in-memory query evaluates it
-/// twice per element, and a third time for a reference-type key, whose predicate checks the
-/// key for <see langword="null"/> first.
+/// at least twice per element: a third time for a reference-type key, whose predicate checks
+/// the key for <see langword="null"/> first, and up to four times for a nullable value-type
+/// key without comparison operators, whose predicate checks it for <see langword="null"/>
+/// before each bound.
 /// </para>
 /// <para>
 /// For <see cref="string"/> keys an in-memory query compares with the current culture, while a

@@ -16,8 +16,8 @@
 - PowerShell 7 (`pwsh`) — every script under `scripts/`
 - A bash on PATH for the pre-commit hook (`.githooks/pre-commit`; Git for Windows ships one) plus the optional gitleaks CLI (`git config core.hooksPath .githooks`)
 
-### Build Process (For Repositories Created from This Template)
-**IMPORTANT**: This template has no buildable projects. These commands apply to repositories created FROM this template.
+### Build Process
+The solution `IQueryable-Extensions.slnx` holds the library (`src/`), its unit, fuzz and Native AOT test projects (`tests/`) and the benchmarks (`benchmarks/`).
 
 1. **Restore and build** (Release is what CI builds; analyzer warnings are errors there):
    ```powershell
@@ -52,7 +52,7 @@
 ### Standard Directory Structure
 ```
 root/
-├── MySolution.slnx             # Solution file (setup.ps1 can create it)
+├── IQueryable-Extensions.slnx  # Solution file
 ├── src/                        # Library / application projects
 ├── tests/                      # Test projects (*.Tests.Unit, *.Tests.Integration)
 ├── benchmarks/                 # Performance benchmarks (optional)
@@ -135,11 +135,11 @@ Branch protection rules are configured by running the local PowerShell script `s
 - `license-audit/` - allowed licenses, URL mappings, ignored packages
 - `requirements/` - hash-pinned zizmor / semgrep
 
-### Project Directories (Currently Empty in Template)
-- `src/` - Library / application source code
-- `tests/` - Unit and integration tests
-- `benchmarks/` - Performance benchmarks
-- `examples/` - Example usage projects
+### Project Directories
+- `src/` - the library, `Wolfgang.Extensions.IQueryable`
+- `tests/` - unit (`*.Tests.Unit`), fuzz (`*.Tests.Fuzz`) and Native AOT (`*.Tests.Aot`) test projects
+- `benchmarks/` - performance benchmarks
+- `examples/` - example usage projects (currently empty)
 
 ## Maintenance Framework
 
@@ -185,7 +185,7 @@ When a new repo is created from this template:
 ## Agent Guidelines
 
 ### Trust These Instructions
-This information has been validated against the template structure and GitHub workflows (last checked 2026-10-21). **Only search for additional information if these instructions are incomplete or found to be incorrect.**
+This information has been validated against this repository's structure and GitHub workflows (last checked 2026-12-05). **Only search for additional information if these instructions are incomplete or found to be incorrect.**
 
 ### When Working in This Repository
 1. **Creating New Projects**: source projects go under `src/`, tests under `tests/`; add each to `IQueryable-Extensions.slnx`
@@ -205,4 +205,4 @@ Before submitting changes:
 3. Add the changelog fragment if `src/` changed
 4. Ensure all GitHub Actions checks pass — a red `Protected Files Guard` means the PR mixes a protected-file change with other changes; split it
 
-This template provides a solid foundation for .NET projects with enterprise-grade CI/CD, security scanning, and development best practices built-in.
+This repository was created from the Chris-Wolfgang .NET repo template, which supplies the CI/CD, security scanning and development tooling described above.
