@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796262097463,
+  "lastUpdate": 1796529471302,
   "repoUrl": "https://github.com/Chris-Wolfgang/IQueryable-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -162,6 +162,60 @@ window.BENCHMARK_DATA = {
             "value": 2093.4206466674805,
             "unit": "ns",
             "range": "± 20.819822998169464"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "48e06ade3e7e073a76f3e44e457c129c05866a9f",
+          "message": "docs: document NaN bounds and database Guid order, add double fuzz properties (#85)\n\nCloses #82\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-05T22:50:24-05:00",
+          "tree_id": "d6c5cf33ba3aeb783a47990bff4be2f109eae5fd",
+          "url": "https://github.com/Chris-Wolfgang/IQueryable-Extensions/commit/48e06ade3e7e073a76f3e44e457c129c05866a9f"
+        },
+        "date": 1796529470505,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.Manual_Where_Decimal",
+            "value": 1243.870834350586,
+            "unit": "ns",
+            "range": "± 10.233698294817446"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeExcludeBoth_Decimal",
+            "value": 1394.8360748291016,
+            "unit": "ns",
+            "range": "± 19.529244999214175"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeIncludeBoth_NullableDecimal",
+            "value": 2737.104288736979,
+            "unit": "ns",
+            "range": "± 248.89001821625388"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeIncludeBoth_String",
+            "value": 1274.1350529988606,
+            "unit": "ns",
+            "range": "± 20.49268526562559"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeIncludeBoth_InterfaceCompared",
+            "value": 1479.3813044230144,
+            "unit": "ns",
+            "range": "± 27.078100296462722"
           }
         ]
       }
