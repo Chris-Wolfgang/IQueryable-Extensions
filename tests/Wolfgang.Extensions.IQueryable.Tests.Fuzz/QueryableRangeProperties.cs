@@ -11,6 +11,9 @@ namespace Wolfgang.Extensions.IQueryable.Tests.Fuzz;
 /// <c>CompareTo</c> (the calls <c>IsBetween</c> / <c>IsInRange</c> of
 /// <c>Wolfgang.Extensions.IComparable</c> make), so any added or lost semantic shows up as a
 /// counter-example. The bounds are not put in order: an inverted range must keep nothing.
+/// <c>double</c> is the exception: its operators and <c>CompareTo</c> disagree on NaN, and the
+/// filters use the operators, so its properties check against the operators and compare with
+/// <c>CompareTo</c> only for NaN-free values.
 /// </summary>
 public class QueryableRangeProperties
 {
@@ -103,6 +106,42 @@ public class QueryableRangeProperties
                 .AsQueryable()
                 .WhereInRangeIncludeBoth(s => s, lower.Get, upper.Get)
                 .SequenceEqual(values.Get.Where(s => s is not null && IsInRange(s, lower.Get, upper.Get))));
+
+
+
+    [FuzzProperty]
+    public Property WhereInRangeIncludeBoth_on_double_matches_the_operators() =>
+        Prop.ForAll<NonEmptyArray<double>, double, double>((values, lower, upper) =>
+            values.Get
+                .AsQueryable()
+                .WhereInRangeIncludeBoth(x => x, lower, upper)
+                .SequenceEqual(values.Get.Where(x => x >= lower && x <= upper)));
+
+
+
+    [FuzzProperty]
+    public Property WhereInRangeExcludeBoth_on_double_matches_the_operators() =>
+        Prop.ForAll<NonEmptyArray<double>, double, double>((values, lower, upper) =>
+            values.Get
+                .AsQueryable()
+                .WhereInRangeExcludeBoth(x => x, lower, upper)
+                .SequenceEqual(values.Get.Where(x => x > lower && x < upper)));
+
+
+
+    [FuzzProperty]
+    public Property WhereInRangeIncludeBoth_on_double_without_NaN_matches_CompareTo() =>
+        Prop.ForAll<NonEmptyArray<NormalFloat>, NormalFloat, NormalFloat>((values, lower, upper) =>
+        {
+            var doubles = values.Get
+                .Select(d => d.Get)
+                .ToArray();
+
+            return doubles
+                .AsQueryable()
+                .WhereInRangeIncludeBoth(x => x, lower.Get, upper.Get)
+                .SequenceEqual(doubles.Where(x => IsInRange(x, lower.Get, upper.Get)));
+        });
 
 
 

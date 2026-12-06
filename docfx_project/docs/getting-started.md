@@ -109,6 +109,14 @@ A null bound throws `ArgumentNullException`. An element whose key is null (a nul
 
 In memory, strings are compared with `string.CompareTo`, which uses the current culture. In the database, the column's collation decides. Results can differ for mixed case or accented text.
 
+### Floating-point keys and NaN
+
+`double` and `float` keys are compared with the `>` / `<` / `>=` / `<=` operators, the same as a hand-written `Where`. Every comparison with NaN is false, so an element whose key is NaN is never kept, and a NaN bound keeps nothing. `CompareTo` (and `IsBetween` / `IsInRange`) orders NaN below every other value instead.
+
+### Guid order in the database
+
+A database can order `Guid` values differently from .NET. SQL Server sorts `uniqueidentifier` by a different byte order than `Guid.CompareTo`, so a translated `Guid` range can return different rows than the same query in memory.
+
 ## Next Steps
 
 - Explore the [API Reference](../api/index.md) for detailed documentation

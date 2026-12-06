@@ -57,6 +57,14 @@ namespace Wolfgang.Extensions.IQueryable;
 /// accented text.
 /// </para>
 /// <para>
+/// <see cref="double"/> and <see cref="float"/> keys compare with the operators, so an
+/// element whose key is NaN is never kept and a NaN bound keeps nothing, unlike
+/// <c>CompareTo</c>, which orders NaN below every other value. A database can also order
+/// <see cref="Guid"/> values differently from <c>Guid.CompareTo</c> (SQL Server sorts
+/// <c>uniqueidentifier</c> by a different byte order), so a translated <see cref="Guid"/>
+/// range can return different rows than the same query in memory.
+/// </para>
+/// <para>
 /// A bound is never <see langword="null"/>: a null bound throws
 /// <see cref="ArgumentNullException"/>, because a database would compare against <c>NULL</c> and
 /// match nothing while an in-memory query would not. An element whose key is

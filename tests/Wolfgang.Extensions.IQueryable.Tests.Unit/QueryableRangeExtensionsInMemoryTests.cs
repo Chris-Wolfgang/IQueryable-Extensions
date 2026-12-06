@@ -62,6 +62,26 @@ public class QueryableRangeExtensionsInMemoryTests
 
 
     [Fact]
+    public void WhereInRangeIncludeBoth_when_lower_bound_is_NaN_keeps_nothing()
+    {
+        var source = new[] { 1.0, double.NaN, 5.0, 10.0 };
+
+        Assert.Empty(source.AsQueryable().WhereInRangeIncludeBoth(x => x, double.NaN, 6.0).ToArray());
+    }
+
+
+
+    [Fact]
+    public void WhereInRangeIncludeBoth_when_key_is_NaN_does_not_keep_it()
+    {
+        var source = new[] { 1.0, double.NaN, 5.0, 10.0 };
+
+        Assert.Equal(new[] { 1.0, 5.0 }, source.AsQueryable().WhereInRangeIncludeBoth(x => x, double.NegativeInfinity, 6.0).ToArray());
+    }
+
+
+
+    [Fact]
     public void WhereInRangeIncludeBoth_when_called_on_date_times_keeps_the_boundary_days()
     {
         var start = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc);
