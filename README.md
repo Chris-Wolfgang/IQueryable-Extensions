@@ -89,6 +89,8 @@ methods build the comparison as an expression tree instead:
 - Pass bounds of the key's own type. Bounds of a wider type (`long` bounds for an `int` column, say) make the key the wider type, and the database then casts the column (`CAST("Qty" AS INTEGER) >= @lowerBound`), which can stop it using an index.
 - A null bound throws `ArgumentNullException`. An element whose key is null (a null `string`, say) is never kept, in memory or in the database.
 - In memory, `string` keys compare with the current culture; in the database, the column's collation decides.
+- `double` and `float` keys compare with the `>` / `<` / `>=` / `<=` operators, as a hand-written `Where` would, so a NaN key is never kept and a NaN bound keeps nothing. This differs from `CompareTo` (and `IsBetween` / `IsInRange`), which orders NaN below every other value.
+- A database can order `Guid` values differently from .NET: SQL Server sorts `uniqueidentifier` by a different byte order than `Guid.CompareTo`, so a translated `Guid` range can return different rows than the same query in memory.
 
 **Examples:**
 ```csharp
