@@ -11,6 +11,13 @@ updates:
       dotnet-dependencies:
         patterns:
           - "*"
+    ignore:
+      # Microsoft.NET.Test.Sdk 18.x does not support net5.0-net7.0, which Tests.Unit still
+      # targets. Dependabot ignores the per-TFM allowedVersions caps, so without this rule every
+      # grouped NuGet PR bumps those slots to 18.x and breaks the test build.
+      # The net462+ and net8.0+ slots are already on 18.x; move them by hand when 18.x updates.
+      - dependency-name: "Microsoft.NET.Test.Sdk"
+        versions: [">= 18.0.0"]
 
   # Keep third-party GitHub Actions pinned in workflows up to date.
   - package-ecosystem: "github-actions"
