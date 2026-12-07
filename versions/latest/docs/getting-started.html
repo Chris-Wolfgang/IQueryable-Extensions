@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Getting Started | Wolfgang.Extensions.IQueryable Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Getting Started | Wolfgang.Extensions.IQueryable Documentation ">
+      
+      
+      <link rel="icon" href="../favicon.svg">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/v0.1.0/docfx_project/docs/getting-started.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Wolfgang.Extensions.IQueryable">
+            Wolfgang.Extensions.IQueryable
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="getting-started">Getting Started</h1>
+
+<p>This guide shows how to install Wolfgang.Extensions.IQueryable and filter a query by a range.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>A project that targets .NET Framework 4.6.2 or later, .NET Standard 2.0, or .NET 8.0 or later.</li>
+<li>A LINQ provider that exposes <code>IQueryable&lt;T&gt;</code>, such as Entity Framework Core. The methods also work on in-memory data through <code>AsQueryable()</code>.</li>
+</ul>
+<h2 id="installation">Installation</h2>
+<h3 id="via-the-net-cli">Via the .NET CLI</h3>
+<pre><code class="lang-bash">dotnet add package Wolfgang.Extensions.IQueryable
+</code></pre>
+<h3 id="via-package-manager-console">Via Package Manager Console</h3>
+<pre><code class="lang-powershell">Install-Package Wolfgang.Extensions.IQueryable
+</code></pre>
+<h2 id="quick-start">Quick Start</h2>
+<p>Add the namespace, then call <code>WhereInRange</code>, <code>WhereInRangeExcludeBoth</code> or <code>WhereInRangeIncludeBoth</code> on any <code>IQueryable&lt;T&gt;</code>:</p>
+<pre><code class="lang-csharp">using Microsoft.EntityFrameworkCore;
+using Wolfgang.Extensions.IQueryable;
+
+// Both bounds inclusive. EF Core sends this to the database as
+//   WHERE &quot;o&quot;.&quot;Total&quot; &gt;= @lowerBound AND &quot;o&quot;.&quot;Total&quot; &lt;= @upperBound
+var midSizedOrders = await db.Orders
+    .WhereInRangeIncludeBoth(o =&gt; o.Total, 100m, 500m)
+    .ToListAsync();
+
+// Half-open: the first day of the quarter is included, the first day of the next is not.
+//   WHERE &quot;o&quot;.&quot;Placed&quot; &gt;= @lowerBound AND &quot;o&quot;.&quot;Placed&quot; &lt; @upperBound
+var duringQ2 = await db.Orders
+    .WhereInRange(o =&gt; o.Placed, new DateTime(2026, 4, 1), new DateTime(2026, 7, 1), RangeBounds.ExcludeUpper)
+    .ToListAsync();
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Comparison</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.IncludeBoth)</code></td>
+<td><code>lowerBound &lt;= key &lt;= upperBound</code></td>
+</tr>
+<tr>
+<td><code>WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.ExcludeLower)</code></td>
+<td><code>lowerBound &lt; key &lt;= upperBound</code></td>
+</tr>
+<tr>
+<td><code>WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.ExcludeUpper)</code></td>
+<td><code>lowerBound &lt;= key &lt; upperBound</code></td>
+</tr>
+<tr>
+<td><code>WhereInRange(keySelector, lowerBound, upperBound, RangeBounds.ExcludeBoth)</code></td>
+<td><code>lowerBound &lt; key &lt; upperBound</code></td>
+</tr>
+<tr>
+<td><code>WhereInRangeExcludeBoth(keySelector, lowerBound, upperBound)</code></td>
+<td>Shorthand for <code>RangeBounds.ExcludeBoth</code></td>
+</tr>
+<tr>
+<td><code>WhereInRangeIncludeBoth(keySelector, lowerBound, upperBound)</code></td>
+<td>Shorthand for <code>RangeBounds.IncludeBoth</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>RangeBounds</code> is a <code>[Flags]</code> enum whose flags exclude a bound, so <code>ExcludeBoth</code> is <code>ExcludeLower | ExcludeUpper</code> and the zero value is <code>IncludeBoth</code>. The argument has no default, so the call always says which bounds are excluded; any value other than the four throws <code>ArgumentOutOfRangeException</code>.</p>
+<p>SQL's <code>BETWEEN</code> includes both ends, so it matches <code>RangeBounds.IncludeBoth</code>, not the exclusive form.</p>
+<p>The bounds are captured the way a local variable is, so the provider sends them as query parameters and not as SQL literals. EF Core 10 names them <code>@lowerBound</code> and <code>@upperBound</code>; EF Core 8 and 9 name them <code>@__lowerBound_0</code> and <code>@__upperBound_1</code>.</p>
+<h2 id="which-key-types-work">Which key types work</h2>
+<p>The key type must implement <code>IComparable&lt;T&gt;</code> of itself. How the comparison is built depends on the type:</p>
+<table>
+<thead>
+<tr>
+<th>Key type</th>
+<th>Comparison built</th>
+<th>Translation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Numbers, <code>decimal</code>, <code>DateTime</code>, <code>DateOnly</code>, <code>char</code> and other types with comparison operators</td>
+<td><code>&gt;</code> / <code>&lt;</code> / <code>&gt;=</code> / <code>&lt;=</code></td>
+<td>Translated by providers that support the type</td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td><code>string.CompareTo(string)</code></td>
+<td>EF Core rewrites it to a SQL comparison</td>
+</tr>
+<tr>
+<td><code>Guid</code></td>
+<td>Operators on .NET 7 and later; <code>IComparable&lt;Guid&gt;.CompareTo</code> before .NET 7 (.NET Framework, .NET Core 3.1, .NET 5 and .NET 6)</td>
+<td>Depends on the provider</td>
+</tr>
+<tr>
+<td>Any other <code>IComparable&lt;T&gt;</code> type (for example <code>bool</code>, or your own type without operators)</td>
+<td><code>IComparable&lt;T&gt;.CompareTo</code></td>
+<td>Works in memory; EF Core does not translate it</td>
+</tr>
+</tbody>
+</table>
+<p>Whether a comparison reaches the database is the provider's decision. For example, EF Core's SQLite provider does not translate comparisons on <code>DateTimeOffset</code> or <code>TimeSpan</code>.</p>
+<h2 id="common-issues">Common Issues</h2>
+<h3 id="nullable-columns">Nullable columns</h3>
+<p>A nullable value-type key (<code>decimal?</code>, <code>DateTime?</code>, <code>int?</code>, ...) is handled by a second overload of each method. The bounds are not nullable, and a row whose key is null is never kept:</p>
+<pre><code class="lang-csharp">// WHERE &quot;o&quot;.&quot;Discount&quot; &gt;= @lowerBound AND &quot;o&quot;.&quot;Discount&quot; &lt;= @upperBound
+var discounted = db.Orders.WhereInRangeIncludeBoth(o =&gt; o.Discount, 1m, 5m);
+</code></pre>
+<h3 id="an-enum-key-does-not-compile">An enum key does not compile</h3>
+<p>Enums implement only the non-generic <code>IComparable</code>, so they fail with CS0315. Compare the underlying number instead:</p>
+<pre><code class="lang-csharp">var open = db.Orders.WhereInRangeIncludeBoth(o =&gt; (int)o.Status, (int)Status.New, (int)Status.Shipped);
+</code></pre>
+<h3 id="the-linq-expression-could-not-be-translated">&quot;The LINQ expression could not be translated&quot;</h3>
+<p>The provider cannot translate the comparison for that key type. See <a href="#which-key-types-work">Which key types work</a>.</p>
+<h3 id="the-lower-bound-is-above-the-upper-bound">The lower bound is above the upper bound</h3>
+<p>No element can satisfy both comparisons, so the query returns nothing. The bounds are not swapped.</p>
+<h3 id="the-query-casts-the-column">The query casts the column</h3>
+<p>Pass bounds of the key's own type. Bounds of a wider type (<code>long</code> bounds for an <code>int</code> column, say) make the key the wider type, and the database then casts the column (<code>CAST(&quot;Qty&quot; AS INTEGER) &gt;= @lowerBound</code>), which can stop it using an index.</p>
+<h3 id="null-bounds-and-null-keys">Null bounds and null keys</h3>
+<p>A null bound throws <code>ArgumentNullException</code>. An element whose key is null (a null <code>string</code>, say) is never kept: the database does not match <code>NULL</code>, and the filter checks a reference-type key for null before comparing it, so an in-memory query drops the element too.</p>
+<h3 id="string-results-differ-between-memory-and-the-database">String results differ between memory and the database</h3>
+<p>In memory, strings are compared with <code>string.CompareTo</code>, which uses the current culture. In the database, the column's collation decides. Results can differ for mixed case or accented text.</p>
+<h3 id="floating-point-keys-and-nan">Floating-point keys and NaN</h3>
+<p><code>double</code> and <code>float</code> keys are compared with the <code>&gt;</code> / <code>&lt;</code> / <code>&gt;=</code> / <code>&lt;=</code> operators, the same as a hand-written <code>Where</code>. Every comparison with NaN is false, so an element whose key is NaN is never kept, and a NaN bound keeps nothing. <code>CompareTo</code> (and <code>IsBetween</code> / <code>IsInRange</code>) orders NaN below every other value instead.</p>
+<h3 id="guid-order-in-the-database">Guid order in the database</h3>
+<p>A database can order <code>Guid</code> values differently from .NET. SQL Server sorts <code>uniqueidentifier</code> by a different byte order than <code>Guid.CompareTo</code>, so a translated <code>Guid</code> range can return different rows than the same query in memory.</p>
+<h2 id="next-steps">Next Steps</h2>
+<ul>
+<li>Explore the <a href="../api/index.html">API Reference</a> for detailed documentation</li>
+<li>Read the <a href="introduction.html">Introduction</a> to learn more about Wolfgang.Extensions.IQueryable</li>
+</ul>
+<h2 id="additional-resources">Additional Resources</h2>
+<ul>
+<li><a href="https://github.com/Chris-Wolfgang/IQueryable-Extensions">GitHub Repository</a></li>
+<li><a href="https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/main/CONTRIBUTING.md">Contributing Guidelines</a></li>
+<li><a href="https://github.com/Chris-Wolfgang/IQueryable-Extensions/issues">Report an Issue</a></li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/v0.1.0/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Made with DocFX <script>(function(){var r='/';if(window.location.hostname.endsWith('.github.io')){var s=window.location.pathname.split('/').filter(Boolean);if(s.length)r='/'+s[0]+'/';}var t=document.createElement('script');t.src=r+'public/version-picker.js';t.async=true;document.head.appendChild(t);})();</script>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

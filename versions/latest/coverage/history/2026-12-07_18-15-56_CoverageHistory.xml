@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<coverage version="1.0" date="2026-12-07_18-15-56" tag="">
+  <assembly name="Wolfgang.Extensions.IQueryable">
+    <class name="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions" coveredlines="115" coverablelines="115" totallines="645" coveredbranches="34" totalbranches="34" coveredcodeelements="17" fullcoveredcodeelements="17" totalcodeelements="17" />
+  </assembly>
+  <assembly name="Wolfgang.Extensions.IQueryable.Tests.Fuzz">
+    <class name="Wolfgang.Extensions.IQueryable.Tests.Fuzz.FuzzPropertyAttribute" coveredlines="6" coverablelines="6" totallines="38" coveredbranches="4" totalbranches="4" coveredcodeelements="2" fullcoveredcodeelements="2" totalcodeelements="2" />
+    <class name="Wolfgang.Extensions.IQueryable.Tests.Fuzz.FuzzPropertyAttributeTests" coveredlines="8" coverablelines="8" totallines="31" coveredbranches="0" totalbranches="0" coveredcodeelements="2" fullcoveredcodeelements="2" totalcodeelements="2" />
+    <class name="Wolfgang.Extensions.IQueryable.Tests.Fuzz.QueryableRangeProperties" coveredlines="86" coverablelines="86" totallines="179" coveredbranches="39" totalbranches="40" coveredcodeelements="15" fullcoveredcodeelements="15" totalcodeelements="15" />
+  </assembly>
+  <assembly name="Wolfgang.Extensions.IQueryable.Tests.Unit">
+    <class name="Wolfgang.Extensions.IQueryable.Tests.Unit.Grade" coveredlines="7" coverablelines="7" totallines="159" coveredbranches="1" totalbranches="2" coveredcodeelements="5" fullcoveredcodeelements="5" totalcodeelements="5" />
+    <class name="Wolfgang.Extensions.IQueryable.Tests.Unit.Level" coveredlines="5" coverablelines="5" totallines="159" coveredbranches="1" totalbranches="2" coveredcodeelements="3" fullcoveredcodeelements="3" totalcodeelements="3" />
+    <class name="Wolfgang.Extensions.IQueryable.Tests.Unit.Product" coveredlines="6" coverablelines="6" totallines="159" coveredbranches="0" totalbranches="0" coveredcodeelements="3" fullcoveredcodeelements="3" totalcodeelements="3" />
+    <class name="Wolfgang.Extensions.IQueryable.Tests.Unit.QueryableRangeEfCoreTranslationTests/DisposeUnlessKept" coveredlines="210" coverablelines="210" totallines="476" coveredbranches="1" totalbranches="2" coveredcodeelements="36" fullcoveredcodeelements="36" totalcodeelements="36" />
+    <class name="Wolfgang.Extensions.IQueryable.Tests.Unit.QueryableRangeExtensionsInMemoryTests" coveredlines="144" coverablelines="144" totallines="370" coveredbranches="4" totalbranches="4" coveredcodeelements="29" fullcoveredcodeelements="29" totalcodeelements="29" />
+    <class name="Wolfgang.Extensions.IQueryable.Tests.Unit.QueryableRangeExtensionsTests" coveredlines="223" coverablelines="223" totallines="623" coveredbranches="7" totalbranches="14" coveredcodeelements="47" fullcoveredcodeelements="47" totalcodeelements="47" />
+    <class name="Wolfgang.Extensions.IQueryable.Tests.Unit.RecordingQueryable`1" coveredlines="15" coverablelines="15" totallines="64" coveredbranches="0" totalbranches="0" coveredcodeelements="11" fullcoveredcodeelements="11" totalcodeelements="11" />
+    <class name="Wolfgang.Extensions.IQueryable.Tests.Unit.RecordingQueryableTests" coveredlines="16" coverablelines="16" totallines="56" coveredbranches="0" totalbranches="0" coveredcodeelements="5" fullcoveredcodeelements="5" totalcodeelements="5" />
+    <class name="Wolfgang.Extensions.IQueryable.Tests.Unit.Verdict" coveredlines="7" coverablelines="7" totallines="159" coveredbranches="5" totalbranches="6" coveredcodeelements="5" fullcoveredcodeelements="5" totalcodeelements="5" />
+  </assembly>
+</coverage>

@@ -1,0 +1,120 @@
+### YamlMime:XRefMap
+sorted: true
+references:
+- uid: Wolfgang.Extensions.IQueryable
+  name: Wolfgang.Extensions.IQueryable
+  href: api/Wolfgang.Extensions.IQueryable.html
+  commentId: N:Wolfgang.Extensions.IQueryable
+  fullName: Wolfgang.Extensions.IQueryable
+  nameWithType: Wolfgang.Extensions.IQueryable
+- uid: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions
+  name: QueryableRangeExtensions
+  href: api/Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.html
+  commentId: T:Wolfgang.Extensions.IQueryable.QueryableRangeExtensions
+  fullName: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions
+  nameWithType: QueryableRangeExtensions
+- uid: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange*
+  name: WhereInRange
+  href: api/Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.html#Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRange_
+  commentId: Overload:Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange
+  isSpec: "True"
+  fullName: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange
+  nameWithType: QueryableRangeExtensions.WhereInRange
+- uid: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth*
+  name: WhereInRangeExcludeBoth
+  href: api/Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.html#Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeExcludeBoth_
+  commentId: Overload:Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth
+  isSpec: "True"
+  fullName: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth
+  nameWithType: QueryableRangeExtensions.WhereInRangeExcludeBoth
+- uid: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,System.Nullable{``1}}},``1,``1)
+  name: WhereInRangeExcludeBoth<TSource, TKey>(IQueryable<TSource>, Expression<Func<TSource, TKey?>>, TKey, TKey)
+  href: api/Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.html#Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeExcludeBoth__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0_System_Nullable___1______1___1_
+  commentId: M:Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,System.Nullable{``1}}},``1,``1)
+  name.vb: WhereInRangeExcludeBoth(Of TSource, TKey)(IQueryable(Of TSource), Expression(Of Func(Of TSource, TKey?)), TKey, TKey)
+  fullName: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth<TSource, TKey>(System.Linq.IQueryable<TSource>, System.Linq.Expressions.Expression<System.Func<TSource, TKey?>>, TKey, TKey)
+  fullName.vb: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth(Of TSource, TKey)(System.Linq.IQueryable(Of TSource), System.Linq.Expressions.Expression(Of System.Func(Of TSource, TKey?)), TKey, TKey)
+  nameWithType: QueryableRangeExtensions.WhereInRangeExcludeBoth<TSource, TKey>(IQueryable<TSource>, Expression<Func<TSource, TKey?>>, TKey, TKey)
+  nameWithType.vb: QueryableRangeExtensions.WhereInRangeExcludeBoth(Of TSource, TKey)(IQueryable(Of TSource), Expression(Of Func(Of TSource, TKey?)), TKey, TKey)
+- uid: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}},``1,``1)
+  name: WhereInRangeExcludeBoth<TSource, TKey>(IQueryable<TSource>, Expression<Func<TSource, TKey?>>, TKey, TKey)
+  href: api/Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.html#Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeExcludeBoth__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0___1_____1___1_
+  commentId: M:Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}},``1,``1)
+  name.vb: WhereInRangeExcludeBoth(Of TSource, TKey)(IQueryable(Of TSource), Expression(Of Func(Of TSource, TKey)), TKey, TKey)
+  fullName: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth<TSource, TKey>(System.Linq.IQueryable<TSource>, System.Linq.Expressions.Expression<System.Func<TSource, TKey?>>, TKey, TKey)
+  fullName.vb: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth(Of TSource, TKey)(System.Linq.IQueryable(Of TSource), System.Linq.Expressions.Expression(Of System.Func(Of TSource, TKey)), TKey, TKey)
+  nameWithType: QueryableRangeExtensions.WhereInRangeExcludeBoth<TSource, TKey>(IQueryable<TSource>, Expression<Func<TSource, TKey?>>, TKey, TKey)
+  nameWithType.vb: QueryableRangeExtensions.WhereInRangeExcludeBoth(Of TSource, TKey)(IQueryable(Of TSource), Expression(Of Func(Of TSource, TKey)), TKey, TKey)
+- uid: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth*
+  name: WhereInRangeIncludeBoth
+  href: api/Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.html#Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeIncludeBoth_
+  commentId: Overload:Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth
+  isSpec: "True"
+  fullName: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth
+  nameWithType: QueryableRangeExtensions.WhereInRangeIncludeBoth
+- uid: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,System.Nullable{``1}}},``1,``1)
+  name: WhereInRangeIncludeBoth<TSource, TKey>(IQueryable<TSource>, Expression<Func<TSource, TKey?>>, TKey, TKey)
+  href: api/Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.html#Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeIncludeBoth__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0_System_Nullable___1______1___1_
+  commentId: M:Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,System.Nullable{``1}}},``1,``1)
+  name.vb: WhereInRangeIncludeBoth(Of TSource, TKey)(IQueryable(Of TSource), Expression(Of Func(Of TSource, TKey?)), TKey, TKey)
+  fullName: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth<TSource, TKey>(System.Linq.IQueryable<TSource>, System.Linq.Expressions.Expression<System.Func<TSource, TKey?>>, TKey, TKey)
+  fullName.vb: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth(Of TSource, TKey)(System.Linq.IQueryable(Of TSource), System.Linq.Expressions.Expression(Of System.Func(Of TSource, TKey?)), TKey, TKey)
+  nameWithType: QueryableRangeExtensions.WhereInRangeIncludeBoth<TSource, TKey>(IQueryable<TSource>, Expression<Func<TSource, TKey?>>, TKey, TKey)
+  nameWithType.vb: QueryableRangeExtensions.WhereInRangeIncludeBoth(Of TSource, TKey)(IQueryable(Of TSource), Expression(Of Func(Of TSource, TKey?)), TKey, TKey)
+- uid: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}},``1,``1)
+  name: WhereInRangeIncludeBoth<TSource, TKey>(IQueryable<TSource>, Expression<Func<TSource, TKey?>>, TKey, TKey)
+  href: api/Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.html#Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeIncludeBoth__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0___1_____1___1_
+  commentId: M:Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}},``1,``1)
+  name.vb: WhereInRangeIncludeBoth(Of TSource, TKey)(IQueryable(Of TSource), Expression(Of Func(Of TSource, TKey)), TKey, TKey)
+  fullName: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth<TSource, TKey>(System.Linq.IQueryable<TSource>, System.Linq.Expressions.Expression<System.Func<TSource, TKey?>>, TKey, TKey)
+  fullName.vb: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth(Of TSource, TKey)(System.Linq.IQueryable(Of TSource), System.Linq.Expressions.Expression(Of System.Func(Of TSource, TKey)), TKey, TKey)
+  nameWithType: QueryableRangeExtensions.WhereInRangeIncludeBoth<TSource, TKey>(IQueryable<TSource>, Expression<Func<TSource, TKey?>>, TKey, TKey)
+  nameWithType.vb: QueryableRangeExtensions.WhereInRangeIncludeBoth(Of TSource, TKey)(IQueryable(Of TSource), Expression(Of Func(Of TSource, TKey)), TKey, TKey)
+- uid: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,System.Nullable{``1}}},``1,``1,Wolfgang.Extensions.IQueryable.RangeBounds)
+  name: WhereInRange<TSource, TKey>(IQueryable<TSource>, Expression<Func<TSource, TKey?>>, TKey, TKey, RangeBounds)
+  href: api/Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.html#Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRange__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0_System_Nullable___1______1___1_Wolfgang_Extensions_IQueryable_RangeBounds_
+  commentId: M:Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,System.Nullable{``1}}},``1,``1,Wolfgang.Extensions.IQueryable.RangeBounds)
+  name.vb: WhereInRange(Of TSource, TKey)(IQueryable(Of TSource), Expression(Of Func(Of TSource, TKey?)), TKey, TKey, RangeBounds)
+  fullName: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange<TSource, TKey>(System.Linq.IQueryable<TSource>, System.Linq.Expressions.Expression<System.Func<TSource, TKey?>>, TKey, TKey, Wolfgang.Extensions.IQueryable.RangeBounds)
+  fullName.vb: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange(Of TSource, TKey)(System.Linq.IQueryable(Of TSource), System.Linq.Expressions.Expression(Of System.Func(Of TSource, TKey?)), TKey, TKey, Wolfgang.Extensions.IQueryable.RangeBounds)
+  nameWithType: QueryableRangeExtensions.WhereInRange<TSource, TKey>(IQueryable<TSource>, Expression<Func<TSource, TKey?>>, TKey, TKey, RangeBounds)
+  nameWithType.vb: QueryableRangeExtensions.WhereInRange(Of TSource, TKey)(IQueryable(Of TSource), Expression(Of Func(Of TSource, TKey?)), TKey, TKey, RangeBounds)
+- uid: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}},``1,``1,Wolfgang.Extensions.IQueryable.RangeBounds)
+  name: WhereInRange<TSource, TKey>(IQueryable<TSource>, Expression<Func<TSource, TKey?>>, TKey, TKey, RangeBounds)
+  href: api/Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.html#Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRange__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0___1_____1___1_Wolfgang_Extensions_IQueryable_RangeBounds_
+  commentId: M:Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}},``1,``1,Wolfgang.Extensions.IQueryable.RangeBounds)
+  name.vb: WhereInRange(Of TSource, TKey)(IQueryable(Of TSource), Expression(Of Func(Of TSource, TKey)), TKey, TKey, RangeBounds)
+  fullName: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange<TSource, TKey>(System.Linq.IQueryable<TSource>, System.Linq.Expressions.Expression<System.Func<TSource, TKey?>>, TKey, TKey, Wolfgang.Extensions.IQueryable.RangeBounds)
+  fullName.vb: Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange(Of TSource, TKey)(System.Linq.IQueryable(Of TSource), System.Linq.Expressions.Expression(Of System.Func(Of TSource, TKey)), TKey, TKey, Wolfgang.Extensions.IQueryable.RangeBounds)
+  nameWithType: QueryableRangeExtensions.WhereInRange<TSource, TKey>(IQueryable<TSource>, Expression<Func<TSource, TKey?>>, TKey, TKey, RangeBounds)
+  nameWithType.vb: QueryableRangeExtensions.WhereInRange(Of TSource, TKey)(IQueryable(Of TSource), Expression(Of Func(Of TSource, TKey)), TKey, TKey, RangeBounds)
+- uid: Wolfgang.Extensions.IQueryable.RangeBounds
+  name: RangeBounds
+  href: api/Wolfgang.Extensions.IQueryable.RangeBounds.html
+  commentId: T:Wolfgang.Extensions.IQueryable.RangeBounds
+  fullName: Wolfgang.Extensions.IQueryable.RangeBounds
+  nameWithType: RangeBounds
+- uid: Wolfgang.Extensions.IQueryable.RangeBounds.ExcludeBoth
+  name: ExcludeBoth
+  href: api/Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeBoth
+  commentId: F:Wolfgang.Extensions.IQueryable.RangeBounds.ExcludeBoth
+  fullName: Wolfgang.Extensions.IQueryable.RangeBounds.ExcludeBoth
+  nameWithType: RangeBounds.ExcludeBoth
+- uid: Wolfgang.Extensions.IQueryable.RangeBounds.ExcludeLower
+  name: ExcludeLower
+  href: api/Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeLower
+  commentId: F:Wolfgang.Extensions.IQueryable.RangeBounds.ExcludeLower
+  fullName: Wolfgang.Extensions.IQueryable.RangeBounds.ExcludeLower
+  nameWithType: RangeBounds.ExcludeLower
+- uid: Wolfgang.Extensions.IQueryable.RangeBounds.ExcludeUpper
+  name: ExcludeUpper
+  href: api/Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeUpper
+  commentId: F:Wolfgang.Extensions.IQueryable.RangeBounds.ExcludeUpper
+  fullName: Wolfgang.Extensions.IQueryable.RangeBounds.ExcludeUpper
+  nameWithType: RangeBounds.ExcludeUpper
+- uid: Wolfgang.Extensions.IQueryable.RangeBounds.IncludeBoth
+  name: IncludeBoth
+  href: api/Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_IncludeBoth
+  commentId: F:Wolfgang.Extensions.IQueryable.RangeBounds.IncludeBoth
+  fullName: Wolfgang.Extensions.IQueryable.RangeBounds.IncludeBoth
+  nameWithType: RangeBounds.IncludeBoth

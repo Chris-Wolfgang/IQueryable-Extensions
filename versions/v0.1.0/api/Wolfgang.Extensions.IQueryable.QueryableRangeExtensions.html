@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class QueryableRangeExtensions | Wolfgang.Extensions.IQueryable Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class QueryableRangeExtensions | Wolfgang.Extensions.IQueryable Documentation ">
+      
+      <meta name="description" content="Range filters for  that a LINQ provider such as Entity Framework Core can translate to a server-side comparison. WhereInRange takes a  value that says which bounds are included; WhereInRangeExcludeBoth and WhereInRangeIncludeBoth are shorthands for the two symmetric cases. They are the queryable counterparts of IsBetween and IsInRange from Wolfgang.Extensions.IComparable, which are opaque method calls to a provider and force client-side evaluation.">
+      <link rel="icon" href="../favicon.svg">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/IQueryable-Extensions/new/v0.1.0/apiSpec/new?filename=Wolfgang_Extensions_IQueryable_QueryableRangeExtensions.md&amp;value=---%0Auid%3A%20Wolfgang.Extensions.IQueryable.QueryableRangeExtensions%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Wolfgang.Extensions.IQueryable">
+            Wolfgang.Extensions.IQueryable
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions">
+
+
+
+  <h1 id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions" class="text-break">
+    <span dir="auto">Class QueryableRangeExtensions</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/v0.1.0/src/Wolfgang.Extensions.IQueryable/QueryableRangeExtensions.cs/#L85"><i class="bi bi-code-slash"></i></a>
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><span class="xref">Wolfgang</span>.<span class="xref">Extensions</span>.<a class="xref" href="Wolfgang.Extensions.IQueryable.html">IQueryable</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Wolfgang.Extensions.IQueryable.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>Range filters for <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable&lt;T&gt;</a> that a LINQ provider such as Entity Framework
+Core can translate to a server-side comparison. <code>WhereInRange</code> takes a
+<a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html">RangeBounds</a> value that says which bounds are included;
+<code>WhereInRangeExcludeBoth</code> and <code>WhereInRangeIncludeBoth</code> are shorthands for the two
+symmetric cases. They are the queryable counterparts of <code>IsBetween</code> and
+<code>IsInRange</code> from <code>Wolfgang.Extensions.IComparable</code>, which are opaque method calls to
+a provider and force client-side evaluation.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static class QueryableRangeExtensions</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">QueryableRangeExtensions</span></div>
+    </dd>
+  </dl>
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+  <h2 id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>
+The filter is built as an expression tree. When <code>TKey</code> defines a comparison operator
+(numeric types, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.decimal">decimal</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetime">DateTime</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>, ...) the
+filter uses it, which providers translate to <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code> and
+<code>&lt;=</code>. Otherwise it uses <code>key.CompareTo(bound) &gt; 0</code> and the like. The choice
+is made per operator: a type that defines <code>&gt;</code> and <code>&lt;</code> but not <code>&gt;=</code>
+and <code>&lt;=</code> gets its operators for an exclusive bound and <code>CompareTo</code> for an
+inclusive one. For <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a> the call is
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string.compareto#system-string-compareto(system-string)">CompareTo(string)</a>, which EF Core translates to a SQL comparison. Other
+types without operators compare through <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.icomparable-1.compareto">CompareTo(T)</a>, which works
+in memory but EF Core does not translate.
+</p>
+<p>
+Whether a comparison reaches the database is the provider's decision. EF Core's SQLite
+provider, for example, does not translate comparisons on <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.datetimeoffset">DateTimeOffset</a> or
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timespan">TimeSpan</a>. <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a> defines the comparison operators from .NET 7;
+before that (.NET Framework, .NET Core 3.1, .NET 5 and .NET 6) it compares through
+<code>CompareTo</code>.
+</p>
+<p>
+Pass bounds of the key's own type. Bounds of a wider type (<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a> bounds for an
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a> key, say) make <code>TKey</code> the wider type, so the key is converted and a
+database casts the column, which can stop it using an index.
+</p>
+<p>
+The bounds are captured as closure values, so providers send them as query parameters. EF
+Core names the parameters after the bounds: <code>@lowerBound</code> and <code>@upperBound</code> from
+EF Core 10, <code>@__lowerBound_0</code> and <code>@__upperBound_1</code> before it. If
+the lower bound is above the upper bound, no element matches; the bounds are not swapped.
+The key selector's body appears in each comparison, so an in-memory query evaluates it
+at least twice per element: a third time for a reference-type key, whose predicate checks
+the key for <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> first, and up to four times for a nullable value-type
+key without comparison operators, whose predicate checks it for <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>
+before each bound.
+</p>
+<p>
+For <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a> keys an in-memory query compares with the current culture, while a
+database compares with the column's collation, so the two can disagree on mixed-case or
+accented text.
+</p>
+<p>
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a> and <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.single">float</a> keys compare with the operators, so an
+element whose key is NaN is never kept and a NaN bound keeps nothing, unlike
+<code>CompareTo</code>, which orders NaN below every other value. A database can also order
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a> values differently from <code>Guid.CompareTo</code> (SQL Server sorts
+<code>uniqueidentifier</code> by a different byte order), so a translated <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a>
+range can return different rows than the same query in memory.
+</p>
+<p>
+A bound is never <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>: a null bound throws
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a>, because a database would compare against <code>NULL</code> and
+match nothing while an in-memory query would not. An element whose key is
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> (a null <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, say) is never kept: a database does not
+match <code>NULL</code>, and for a reference-type key the predicate checks for
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> before it compares, so an in-memory query drops the element too.
+</p>
+<p>
+<code>TKey</code> must implement <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.icomparable-1">IComparable&lt;T&gt;</a> of itself. The key selector may return a
+nullable reference type (a <code>string?</code> property, say) as it is; the bounds stay non-nullable.
+A nullable value-type key
+(<code>decimal?</code>, <code>DateTime?</code>, ...) is taken by a second overload of each method, whose
+bounds are not nullable; an element whose key is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> is never kept, in
+memory or in the database. Enums implement only the non-generic <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.icomparable">IComparable</a>,
+so they cannot be keys: cast the enum to its underlying number.
+</p>
+</div>
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRange_" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange*" data-overload></a>
+
+  <h3 id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRange__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0___1_____1___1_Wolfgang_Extensions_IQueryable_RangeBounds_" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}},``1,``1,Wolfgang.Extensions.IQueryable.RangeBounds)">
+    <span dir="auto">WhereInRange&lt;TSource, TKey&gt;(IQueryable&lt;TSource&gt;, Expression&lt;Func&lt;TSource, TKey?&gt;&gt;, TKey, TKey, RangeBounds)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/v0.1.0/src/Wolfgang.Extensions.IQueryable/QueryableRangeExtensions.cs/#L136"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Filters <code class="paramref">source</code> to the elements whose key lies between
+<code class="paramref">lowerBound</code> and <code class="paramref">upperBound</code>, each bound included or
+not as <code class="paramref">bounds</code> says.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IQueryable&lt;TSource&gt; WhereInRange&lt;TSource, TKey&gt;(this IQueryable&lt;TSource&gt; source, Expression&lt;Func&lt;TSource, TKey?&gt;&gt; keySelector, TKey lowerBound, TKey upperBound, RangeBounds bounds) where TKey : IComparable&lt;TKey&gt;</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>source</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable</a>&lt;TSource&gt;</dt>
+    <dd><p>The query to filter.</p>
+</dd>
+    <dt><code>keySelector</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.expressions.expression-1">Expression</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;TSource, TKey&gt;&gt;</dt>
+    <dd><p>Selects the key to compare, for example <code>o =&gt; o.Placed</code>.</p>
+</dd>
+    <dt><code>lowerBound</code> <span class="xref">TKey</span></dt>
+    <dd><p>The lower bound.</p>
+</dd>
+    <dt><code>upperBound</code> <span class="xref">TKey</span></dt>
+    <dd><p>The upper bound.</p>
+</dd>
+    <dt><code>bounds</code> <a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html">RangeBounds</a></dt>
+    <dd><p>Which bounds the range excludes: <a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_IncludeBoth">IncludeBoth</a> (neither),
+<a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeLower">ExcludeLower</a>, <a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeUpper">ExcludeUpper</a> or
+<a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeBoth">ExcludeBoth</a> (both).</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable</a>&lt;TSource&gt;</dt>
+    <dd><p>A query that keeps the elements whose key is at or above <code class="paramref">lowerBound</code>
+(strictly above it, with <a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeLower">ExcludeLower</a>) and at or below
+<code class="paramref">upperBound</code> (strictly below it, with <a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeUpper">ExcludeUpper</a>).</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TSource</code></dt>
+    <dd><p>The element type.</p>
+</dd>
+    <dt><code>TKey</code></dt>
+    <dd><p>The type of the key being compared.</p>
+</dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section" id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRange__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0___1_____1___1_Wolfgang_Extensions_IQueryable_RangeBounds__examples">Examples</h4>
+  <pre><code class="lang-csharp">using System;
+using System.Linq;
+using Wolfgang.Extensions.IQueryable;
+
+var days = new[] { new DateTime(2026, 3, 31), new DateTime(2026, 4, 1), new DateTime(2026, 7, 1) }.AsQueryable();
+
+// A half-open range: the start is included, the end is not.
+var q2 = days.WhereInRange(d =&gt; d, new DateTime(2026, 4, 1), new DateTime(2026, 7, 1), RangeBounds.ExcludeUpper);   // Apr 1
+
+// On an EF Core query the same call is evaluated by the database:
+//   db.Orders.WhereInRange(o =&gt; o.Placed, start, end, RangeBounds.ExcludeUpper)
+//   WHERE Placed &gt;= @lowerBound AND Placed &lt; @upperBound</code></pre>
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">source</code>, <code class="paramref">keySelector</code>, <code class="paramref">lowerBound</code> or
+<code class="paramref">upperBound</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
+    <dd><p><code class="paramref">bounds</code> is not one of the four <a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html">RangeBounds</a> values.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRange_" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange*" data-overload></a>
+
+  <h3 id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRange__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0_System_Nullable___1______1___1_Wolfgang_Extensions_IQueryable_RangeBounds_" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRange``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,System.Nullable{``1}}},``1,``1,Wolfgang.Extensions.IQueryable.RangeBounds)">
+    <span dir="auto">WhereInRange&lt;TSource, TKey&gt;(IQueryable&lt;TSource&gt;, Expression&lt;Func&lt;TSource, TKey?&gt;&gt;, TKey, TKey, RangeBounds)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/v0.1.0/src/Wolfgang.Extensions.IQueryable/QueryableRangeExtensions.cs/#L218"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Filters <code class="paramref">source</code> to the elements whose nullable key has a value between
+<code class="paramref">lowerBound</code> and <code class="paramref">upperBound</code>, each bound included or
+not as <code class="paramref">bounds</code> says. An element whose key is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> is
+not kept.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IQueryable&lt;TSource&gt; WhereInRange&lt;TSource, TKey&gt;(this IQueryable&lt;TSource&gt; source, Expression&lt;Func&lt;TSource, TKey?&gt;&gt; keySelector, TKey lowerBound, TKey upperBound, RangeBounds bounds) where TKey : struct, IComparable&lt;TKey&gt;</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>source</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable</a>&lt;TSource&gt;</dt>
+    <dd><p>The query to filter.</p>
+</dd>
+    <dt><code>keySelector</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.expressions.expression-1">Expression</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;TSource, TKey?&gt;&gt;</dt>
+    <dd><p>Selects the nullable key to compare, for example <code>p =&gt; p.Discount</code>.</p>
+</dd>
+    <dt><code>lowerBound</code> <span class="xref">TKey</span></dt>
+    <dd><p>The lower bound.</p>
+</dd>
+    <dt><code>upperBound</code> <span class="xref">TKey</span></dt>
+    <dd><p>The upper bound.</p>
+</dd>
+    <dt><code>bounds</code> <a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html">RangeBounds</a></dt>
+    <dd><p>Which bounds the range excludes: <a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_IncludeBoth">IncludeBoth</a> (neither),
+<a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeLower">ExcludeLower</a>, <a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeUpper">ExcludeUpper</a> or
+<a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeBoth">ExcludeBoth</a> (both).</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable</a>&lt;TSource&gt;</dt>
+    <dd><p>A query that keeps the elements whose key has a value at or above
+<code class="paramref">lowerBound</code> (strictly above it, with <a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeLower">ExcludeLower</a>)
+and at or below <code class="paramref">upperBound</code> (strictly below it, with
+<a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeUpper">ExcludeUpper</a>).</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TSource</code></dt>
+    <dd><p>The element type.</p>
+</dd>
+    <dt><code>TKey</code></dt>
+    <dd><p>The value type of the nullable key being compared.</p>
+</dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section" id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRange__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0_System_Nullable___1______1___1_Wolfgang_Extensions_IQueryable_RangeBounds__examples">Examples</h4>
+  <pre><code class="lang-csharp">using System.Linq;
+using Wolfgang.Extensions.IQueryable;
+
+var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m }.AsQueryable();
+
+var kept = discounts.WhereInRange(d =&gt; d, 10m, 100m, RangeBounds.ExcludeLower);   // 50, 100
+
+// On an EF Core query the same call is evaluated by the database:
+//   db.Orders.WhereInRange(o =&gt; o.Discount, 10m, 100m, RangeBounds.ExcludeLower)
+//   WHERE Discount &gt; @lowerBound AND Discount &lt;= @upperBound</code></pre>
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">source</code> or <code class="paramref">keySelector</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
+    <dd><p><code class="paramref">bounds</code> is not one of the four <a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html">RangeBounds</a> values.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeExcludeBoth_" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth*" data-overload></a>
+
+  <h3 id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeExcludeBoth__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0___1_____1___1_" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}},``1,``1)">
+    <span dir="auto">WhereInRangeExcludeBoth&lt;TSource, TKey&gt;(IQueryable&lt;TSource&gt;, Expression&lt;Func&lt;TSource, TKey?&gt;&gt;, TKey, TKey)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/v0.1.0/src/Wolfgang.Extensions.IQueryable/QueryableRangeExtensions.cs/#L278"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Filters <code class="paramref">source</code> to the elements whose key is strictly between
+<code class="paramref">lowerBound</code> and <code class="paramref">upperBound</code>: the server-side
+equivalent of <code>IsBetween</code>. Shorthand for <code>WhereInRange</code> with
+<a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeBoth">ExcludeBoth</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IQueryable&lt;TSource&gt; WhereInRangeExcludeBoth&lt;TSource, TKey&gt;(this IQueryable&lt;TSource&gt; source, Expression&lt;Func&lt;TSource, TKey?&gt;&gt; keySelector, TKey lowerBound, TKey upperBound) where TKey : IComparable&lt;TKey&gt;</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>source</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable</a>&lt;TSource&gt;</dt>
+    <dd><p>The query to filter.</p>
+</dd>
+    <dt><code>keySelector</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.expressions.expression-1">Expression</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;TSource, TKey&gt;&gt;</dt>
+    <dd><p>Selects the key to compare, for example <code>p =&gt; p.Price</code>.</p>
+</dd>
+    <dt><code>lowerBound</code> <span class="xref">TKey</span></dt>
+    <dd><p>The exclusive lower bound.</p>
+</dd>
+    <dt><code>upperBound</code> <span class="xref">TKey</span></dt>
+    <dd><p>The exclusive upper bound.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable</a>&lt;TSource&gt;</dt>
+    <dd><p>A query that keeps the elements with <code>lowerBound &lt; key &lt; upperBound</code>.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TSource</code></dt>
+    <dd><p>The element type.</p>
+</dd>
+    <dt><code>TKey</code></dt>
+    <dd><p>The type of the key being compared.</p>
+</dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section" id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeExcludeBoth__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0___1_____1___1__examples">Examples</h4>
+  <pre><code class="lang-csharp">using System.Linq;
+using Wolfgang.Extensions.IQueryable;
+
+var prices = new[] { 5m, 10m, 50m, 100m, 150m }.AsQueryable();
+
+var midRange = prices.WhereInRangeExcludeBoth(p =&gt; p, 10m, 100m);   // 50
+
+// On an EF Core query the same call is evaluated by the database:
+//   db.Products.WhereInRangeExcludeBoth(p =&gt; p.Price, 10m, 100m)
+//   WHERE Price &gt; @lowerBound AND Price &lt; @upperBound</code></pre>
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">source</code>, <code class="paramref">keySelector</code>, <code class="paramref">lowerBound</code> or
+<code class="paramref">upperBound</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeExcludeBoth_" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth*" data-overload></a>
+
+  <h3 id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeExcludeBoth__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0_System_Nullable___1______1___1_" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeExcludeBoth``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,System.Nullable{``1}}},``1,``1)">
+    <span dir="auto">WhereInRangeExcludeBoth&lt;TSource, TKey&gt;(IQueryable&lt;TSource&gt;, Expression&lt;Func&lt;TSource, TKey?&gt;&gt;, TKey, TKey)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/v0.1.0/src/Wolfgang.Extensions.IQueryable/QueryableRangeExtensions.cs/#L319"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Filters <code class="paramref">source</code> to the elements whose nullable key has a value strictly between
+<code class="paramref">lowerBound</code> and <code class="paramref">upperBound</code>. An element whose key
+is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> is not kept. Shorthand for <code>WhereInRange</code> with
+<a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_ExcludeBoth">ExcludeBoth</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IQueryable&lt;TSource&gt; WhereInRangeExcludeBoth&lt;TSource, TKey&gt;(this IQueryable&lt;TSource&gt; source, Expression&lt;Func&lt;TSource, TKey?&gt;&gt; keySelector, TKey lowerBound, TKey upperBound) where TKey : struct, IComparable&lt;TKey&gt;</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>source</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable</a>&lt;TSource&gt;</dt>
+    <dd><p>The query to filter.</p>
+</dd>
+    <dt><code>keySelector</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.expressions.expression-1">Expression</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;TSource, TKey?&gt;&gt;</dt>
+    <dd><p>Selects the nullable key to compare, for example <code>p =&gt; p.Discount</code>.</p>
+</dd>
+    <dt><code>lowerBound</code> <span class="xref">TKey</span></dt>
+    <dd><p>The exclusive lower bound.</p>
+</dd>
+    <dt><code>upperBound</code> <span class="xref">TKey</span></dt>
+    <dd><p>The exclusive upper bound.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable</a>&lt;TSource&gt;</dt>
+    <dd><p>A query that keeps the elements with <code>lowerBound &lt; key &lt; upperBound</code>.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TSource</code></dt>
+    <dd><p>The element type.</p>
+</dd>
+    <dt><code>TKey</code></dt>
+    <dd><p>The value type of the nullable key being compared.</p>
+</dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section" id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeExcludeBoth__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0_System_Nullable___1______1___1__examples">Examples</h4>
+  <pre><code class="lang-csharp">using System.Linq;
+using Wolfgang.Extensions.IQueryable;
+
+var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m }.AsQueryable();
+
+var kept = discounts.WhereInRangeExcludeBoth(d =&gt; d, 10m, 100m);   // 50
+
+// On an EF Core query the same call is evaluated by the database:
+//   db.Orders.WhereInRangeExcludeBoth(o =&gt; o.Discount, 10m, 100m)
+//   WHERE Discount &gt; @lowerBound AND Discount &lt; @upperBound</code></pre>
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">source</code> or <code class="paramref">keySelector</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeIncludeBoth_" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth*" data-overload></a>
+
+  <h3 id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeIncludeBoth__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0___1_____1___1_" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}},``1,``1)">
+    <span dir="auto">WhereInRangeIncludeBoth&lt;TSource, TKey&gt;(IQueryable&lt;TSource&gt;, Expression&lt;Func&lt;TSource, TKey?&gt;&gt;, TKey, TKey)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/v0.1.0/src/Wolfgang.Extensions.IQueryable/QueryableRangeExtensions.cs/#L362"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Filters <code class="paramref">source</code> to the elements whose key is within
+<code class="paramref">lowerBound</code> and <code class="paramref">upperBound</code>, both inclusive: the
+server-side equivalent of <code>IsInRange</code>. Shorthand for <code>WhereInRange</code> with
+<a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_IncludeBoth">IncludeBoth</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IQueryable&lt;TSource&gt; WhereInRangeIncludeBoth&lt;TSource, TKey&gt;(this IQueryable&lt;TSource&gt; source, Expression&lt;Func&lt;TSource, TKey?&gt;&gt; keySelector, TKey lowerBound, TKey upperBound) where TKey : IComparable&lt;TKey&gt;</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>source</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable</a>&lt;TSource&gt;</dt>
+    <dd><p>The query to filter.</p>
+</dd>
+    <dt><code>keySelector</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.expressions.expression-1">Expression</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;TSource, TKey&gt;&gt;</dt>
+    <dd><p>Selects the key to compare, for example <code>o =&gt; o.OrderDate</code>.</p>
+</dd>
+    <dt><code>lowerBound</code> <span class="xref">TKey</span></dt>
+    <dd><p>The inclusive lower bound.</p>
+</dd>
+    <dt><code>upperBound</code> <span class="xref">TKey</span></dt>
+    <dd><p>The inclusive upper bound.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable</a>&lt;TSource&gt;</dt>
+    <dd><p>A query that keeps the elements with <code>lowerBound &lt;= key &lt;= upperBound</code>.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TSource</code></dt>
+    <dd><p>The element type.</p>
+</dd>
+    <dt><code>TKey</code></dt>
+    <dd><p>The type of the key being compared.</p>
+</dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section" id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeIncludeBoth__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0___1_____1___1__examples">Examples</h4>
+  <pre><code class="lang-csharp">using System;
+using System.Linq;
+using Wolfgang.Extensions.IQueryable;
+
+var orderDates = new[] { new DateTime(2026, 3, 31), new DateTime(2026, 4, 1), new DateTime(2026, 6, 30) }.AsQueryable();
+
+var q2 = orderDates.WhereInRangeIncludeBoth(d =&gt; d, new DateTime(2026, 4, 1), new DateTime(2026, 6, 30));   // Apr 1, Jun 30
+
+// On an EF Core query the same call is evaluated by the database:
+//   db.Orders.WhereInRangeIncludeBoth(o =&gt; o.OrderDate, start, end)
+//   WHERE OrderDate &gt;= @lowerBound AND OrderDate &lt;= @upperBound</code></pre>
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">source</code>, <code class="paramref">keySelector</code>, <code class="paramref">lowerBound</code> or
+<code class="paramref">upperBound</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeIncludeBoth_" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth*" data-overload></a>
+
+  <h3 id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeIncludeBoth__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0_System_Nullable___1______1___1_" data-uid="Wolfgang.Extensions.IQueryable.QueryableRangeExtensions.WhereInRangeIncludeBoth``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,System.Nullable{``1}}},``1,``1)">
+    <span dir="auto">WhereInRangeIncludeBoth&lt;TSource, TKey&gt;(IQueryable&lt;TSource&gt;, Expression&lt;Func&lt;TSource, TKey?&gt;&gt;, TKey, TKey)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/v0.1.0/src/Wolfgang.Extensions.IQueryable/QueryableRangeExtensions.cs/#L403"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Filters <code class="paramref">source</code> to the elements whose nullable key has a value within
+<code class="paramref">lowerBound</code> and <code class="paramref">upperBound</code>, both inclusive. An element whose key
+is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> is not kept. Shorthand for <code>WhereInRange</code> with
+<a class="xref" href="Wolfgang.Extensions.IQueryable.RangeBounds.html#Wolfgang_Extensions_IQueryable_RangeBounds_IncludeBoth">IncludeBoth</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IQueryable&lt;TSource&gt; WhereInRangeIncludeBoth&lt;TSource, TKey&gt;(this IQueryable&lt;TSource&gt; source, Expression&lt;Func&lt;TSource, TKey?&gt;&gt; keySelector, TKey lowerBound, TKey upperBound) where TKey : struct, IComparable&lt;TKey&gt;</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>source</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable</a>&lt;TSource&gt;</dt>
+    <dd><p>The query to filter.</p>
+</dd>
+    <dt><code>keySelector</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.expressions.expression-1">Expression</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;TSource, TKey?&gt;&gt;</dt>
+    <dd><p>Selects the nullable key to compare, for example <code>p =&gt; p.Discount</code>.</p>
+</dd>
+    <dt><code>lowerBound</code> <span class="xref">TKey</span></dt>
+    <dd><p>The inclusive lower bound.</p>
+</dd>
+    <dt><code>upperBound</code> <span class="xref">TKey</span></dt>
+    <dd><p>The inclusive upper bound.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.linq.iqueryable-1">IQueryable</a>&lt;TSource&gt;</dt>
+    <dd><p>A query that keeps the elements with <code>lowerBound &lt;= key &lt;= upperBound</code>.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TSource</code></dt>
+    <dd><p>The element type.</p>
+</dd>
+    <dt><code>TKey</code></dt>
+    <dd><p>The value type of the nullable key being compared.</p>
+</dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section" id="Wolfgang_Extensions_IQueryable_QueryableRangeExtensions_WhereInRangeIncludeBoth__2_System_Linq_IQueryable___0__System_Linq_Expressions_Expression_System_Func___0_System_Nullable___1______1___1__examples">Examples</h4>
+  <pre><code class="lang-csharp">using System.Linq;
+using Wolfgang.Extensions.IQueryable;
+
+var discounts = new decimal?[] { null, 5m, 10m, 50m, 100m }.AsQueryable();
+
+var kept = discounts.WhereInRangeIncludeBoth(d =&gt; d, 10m, 100m);   // 10, 50, 100
+
+// On an EF Core query the same call is evaluated by the database:
+//   db.Orders.WhereInRangeIncludeBoth(o =&gt; o.Discount, 10m, 100m)
+//   WHERE Discount &gt;= @lowerBound AND Discount &lt;= @upperBound</code></pre>
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">source</code> or <code class="paramref">keySelector</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Chris-Wolfgang/IQueryable-Extensions/blob/v0.1.0/src/Wolfgang.Extensions.IQueryable/QueryableRangeExtensions.cs/#L85" class="edit-link">Edit this page</a>
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Made with DocFX <script>(function(){var r='/';if(window.location.hostname.endsWith('.github.io')){var s=window.location.pathname.split('/').filter(Boolean);if(s.length)r='/'+s[0]+'/';}var t=document.createElement('script');t.src=r+'public/version-picker.js';t.async=true;document.head.appendChild(t);})();</script>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+Summary
+  Generated on: 12/7/2026 - 6:15:56 PM
+  Coverage date: 12/7/2026 - 6:15:54 PM
+  Parser: MultiReport (2x Cobertura)
+  Assemblies: 3
+  Classes: 13
+  Files: 10
+  Line coverage: 100%
+  Covered lines: 848
+  Uncovered lines: 0
+  Coverable lines: 848
+  Total lines: 2641
+  Branch coverage: 88.8% (96 of 108)
+  Covered branches: 96
+  Total branches: 108
+  Method coverage: 100% (180 of 180)
+  Full method coverage: 100% (180 of 180)
+  Covered methods: 180
+  Fully covered methods: 180
+  Total methods: 180
+
+Wolfgang.Extensions.IQueryable                                                       100%
+  Wolfgang.Extensions.IQueryable.QueryableRangeExtensions                            100%
+
+Wolfgang.Extensions.IQueryable.Tests.Fuzz                                            100%
+  Wolfgang.Extensions.IQueryable.Tests.Fuzz.FuzzPropertyAttribute                    100%
+  Wolfgang.Extensions.IQueryable.Tests.Fuzz.FuzzPropertyAttributeTests               100%
+  Wolfgang.Extensions.IQueryable.Tests.Fuzz.QueryableRangeProperties                 100%
+
+Wolfgang.Extensions.IQueryable.Tests.Unit                                            100%
+  Wolfgang.Extensions.IQueryable.Tests.Unit.Grade                                    100%
+  Wolfgang.Extensions.IQueryable.Tests.Unit.Level                                    100%
+  Wolfgang.Extensions.IQueryable.Tests.Unit.Product                                  100%
+  Wolfgang.Extensions.IQueryable.Tests.Unit.QueryableRangeEfCoreTranslationTests     100%
+  Wolfgang.Extensions.IQueryable.Tests.Unit.QueryableRangeExtensionsInMemoryTests    100%
+  Wolfgang.Extensions.IQueryable.Tests.Unit.QueryableRangeExtensionsTests            100%
+  Wolfgang.Extensions.IQueryable.Tests.Unit.RecordingQueryable<T>                    100%
+  Wolfgang.Extensions.IQueryable.Tests.Unit.RecordingQueryableTests                  100%
+  Wolfgang.Extensions.IQueryable.Tests.Unit.Verdict                                  100%
