@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796529471302,
+  "lastUpdate": 1796666609090,
   "repoUrl": "https://github.com/Chris-Wolfgang/IQueryable-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -216,6 +216,60 @@ window.BENCHMARK_DATA = {
             "value": 1479.3813044230144,
             "unit": "ns",
             "range": "± 27.078100296462722"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "12f23d5d3939c7562ce051216342e172be31d32a",
+          "message": "Release v0.1.0 — first release: IQueryable range filters (#94)\n\n* release: v0.1.0\n\nFirst release of Wolfgang.Extensions.IQueryable. No previous tag, so the\nversion is the initial 0.1.0 already set in the csproj (unchanged).\nAssembles the 8 changelog fragments into the [0.1.0] section, adds the\ncompare-link footer from the initial commit, and folds\nPublicAPI.Unshipped.txt into PublicAPI.Shipped.txt.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: re-run checks with the no-changelog label\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T12:59:20-05:00",
+          "tree_id": "4e1589c8319da77e377d321bfc8bdba856772d2f",
+          "url": "https://github.com/Chris-Wolfgang/IQueryable-Extensions/commit/12f23d5d3939c7562ce051216342e172be31d32a"
+        },
+        "date": 1796666608246,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.Manual_Where_Decimal",
+            "value": 2130.8049825032554,
+            "unit": "ns",
+            "range": "± 13.15373177771358"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeExcludeBoth_Decimal",
+            "value": 2509.733957926432,
+            "unit": "ns",
+            "range": "± 245.00910553419362"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeIncludeBoth_NullableDecimal",
+            "value": 4498.757802327474,
+            "unit": "ns",
+            "range": "± 48.006918382840446"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeIncludeBoth_String",
+            "value": 2245.594568888346,
+            "unit": "ns",
+            "range": "± 13.981482894460981"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeIncludeBoth_InterfaceCompared",
+            "value": 2393.1214803059897,
+            "unit": "ns",
+            "range": "± 24.41525277292938"
           }
         ]
       }
