@@ -20,10 +20,10 @@
 		<PackageTags>iqueryable;linq;entity-framework;range;between;extension-methods</PackageTags>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 
-		<!-- PackageValidation: once a version is published, set
-		     PackageValidationBaselineVersion to it so a binary-breaking change fails the pack.
-		     There is no published version yet, so no baseline. -->
+		<!-- PackageValidation: the baseline is the last published version, so a binary-breaking
+		     change fails the pack. Advance it after each release reaches nuget.org. -->
 		<EnablePackageValidation>true</EnablePackageValidation>
+		<PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
 	</PropertyGroup>
 
 	<!-- Declare the library trim- and native-AOT-compatible on the TFMs that support it
