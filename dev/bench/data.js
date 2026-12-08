@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796666609090,
+  "lastUpdate": 1796700819938,
   "repoUrl": "https://github.com/Chris-Wolfgang/IQueryable-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -270,6 +270,60 @@ window.BENCHMARK_DATA = {
             "value": 2393.1214803059897,
             "unit": "ns",
             "range": "± 24.41525277292938"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e67740d5c4da0402aeffd4c21087aecbd218b02f",
+          "message": "chore(pack): advance PackageValidation baseline to 0.1.0 (#95)\n\nThe release is on nuget.org, so the next release validates its API surface\nagainst what actually shipped.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T22:24:14-05:00",
+          "tree_id": "60905c3c2ffb22d21c1afed8debb8952be92bd2b",
+          "url": "https://github.com/Chris-Wolfgang/IQueryable-Extensions/commit/e67740d5c4da0402aeffd4c21087aecbd218b02f"
+        },
+        "date": 1796700818641,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.Manual_Where_Decimal",
+            "value": 2112.4761377970376,
+            "unit": "ns",
+            "range": "± 20.568143092427224"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeExcludeBoth_Decimal",
+            "value": 2435.0912005106607,
+            "unit": "ns",
+            "range": "± 43.42852336488078"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeIncludeBoth_NullableDecimal",
+            "value": 4416.271725972493,
+            "unit": "ns",
+            "range": "± 190.00164767307254"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeIncludeBoth_String",
+            "value": 2647.9025344848633,
+            "unit": "ns",
+            "range": "± 228.18879229379402"
+          },
+          {
+            "name": "Wolfgang.Extensions.IQueryable.Benchmarks.RangePredicateBenchmarks.WhereInRangeIncludeBoth_InterfaceCompared",
+            "value": 2478.9098052978516,
+            "unit": "ns",
+            "range": "± 155.36278885545454"
           }
         ]
       }
