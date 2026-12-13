@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796537288958,
+  "lastUpdate": 1797142133867,
   "repoUrl": "https://github.com/Chris-Wolfgang/IQueryable-Extensions",
   "entries": {
     "Mutation score": [
@@ -48,6 +48,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/IQueryable-Extensions/commit/48e06ade3e7e073a76f3e44e457c129c05866a9f"
         },
         "date": 1796537288641,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Extensions.IQueryable.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "d724e6a1de52a419b17d20bc6d5538a8097acea5",
+          "message": "deps(semgrep): refresh the hash-pinned lock (semgrep 1.187.0 -> 1.188.0) (#97)\n\nRe-ran the header command with --upgrade. semgrep 1.188.0 now allows\nopentelemetry-api 1.45.3 (>= 1.45.1, the GHSA-xcq7-p3pf-p88h fix), so the\nOpenTelemetry override block is dropped: keeping it pinned the family at\n0.66b2 while the new opentelemetry-instrumentation-logging 0.67b1 needs\n0.67b1. The mcp and wcmatch overrides stay.\n\nCloses #96\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T03:08:27Z",
+          "url": "https://github.com/Chris-Wolfgang/IQueryable-Extensions/commit/d724e6a1de52a419b17d20bc6d5538a8097acea5"
+        },
+        "date": 1797142132665,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
