@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797142133867,
+  "lastUpdate": 1797746875506,
   "repoUrl": "https://github.com/Chris-Wolfgang/IQueryable-Extensions",
   "entries": {
     "Mutation score": [
@@ -75,6 +75,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/IQueryable-Extensions/commit/d724e6a1de52a419b17d20bc6d5538a8097acea5"
         },
         "date": 1797142132665,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Extensions.IQueryable.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "10785d2505b032109df42d05a05b1c585456112a",
+          "message": "deps(semgrep): refresh the hash-pinned lock (semgrep 1.188.0 -> 1.189.0) (#102)\n\nRecompiled .github/requirements/semgrep.txt with the command in its\nheader plus --upgrade (uv 0.12.5). The mcp and wcmatch overrides are\nstill needed: semgrep 1.189.0 still declares mcp==1.29.0 and\nwcmatch~=8.3 (PyPI requires_dist); their comments now say so.\n\nCloses #101\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-16T13:51:04Z",
+          "url": "https://github.com/Chris-Wolfgang/IQueryable-Extensions/commit/10785d2505b032109df42d05a05b1c585456112a"
+        },
+        "date": 1797746874168,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
