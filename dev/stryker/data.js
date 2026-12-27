@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797746875506,
+  "lastUpdate": 1798351672376,
   "repoUrl": "https://github.com/Chris-Wolfgang/IQueryable-Extensions",
   "entries": {
     "Mutation score": [
@@ -102,6 +102,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/IQueryable-Extensions/commit/10785d2505b032109df42d05a05b1c585456112a"
         },
         "date": 1797746874168,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Extensions.IQueryable.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "d737bbb6766f52de4c591518caa07f4b4b214aa0",
+          "message": "docs(review): add the review flow map (#105)\n\nAdds docs/review/flows.md: four review areas covering every tracked\nfile, ten invariants and seven flows (both WhereInRange overload\nfamilies, the shorthands, comparison selection, provider translation,\npackaging/release and CI gates), for the thorough code review.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-24T23:56:58Z",
+          "url": "https://github.com/Chris-Wolfgang/IQueryable-Extensions/commit/d737bbb6766f52de4c591518caa07f4b4b214aa0"
+        },
+        "date": 1798351671004,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
